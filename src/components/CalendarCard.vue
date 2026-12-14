@@ -490,18 +490,23 @@ onBeforeUnmount(clearPress)
   color: var(--accent);
 }
 
-/* 底部面板（复用教学弹层样式） */
+/* 底部面板（复用教学弹层样式）。v1.7.0 毛玻璃：面板半透明靠 scrim+blur 保可读，
+   -webkit 前缀必须带（5 处 sheet 遮罩曾漏前缀的前科） */
 .sheet-overlay {
   position: fixed;
   inset: 0;
   background: var(--scrim);
-  backdrop-filter: blur(4px);
+  backdrop-filter: blur(var(--blur-overlay));
+  -webkit-backdrop-filter: blur(var(--blur-overlay));
   display: flex;
   align-items: flex-end;
   z-index: 900;
 }
 .sheet {
-  background: var(--bg-elevated);
+  background: var(--sheet-bg);
+  backdrop-filter: blur(var(--blur-xl));
+  -webkit-backdrop-filter: blur(var(--blur-xl));
+  box-shadow: 0 -8px 32px rgba(0, 0, 0, 0.25);
   border-radius: var(--radius-xl) var(--radius-xl) 0 0;
   width: 100%;
   padding: 20px 20px calc(24px + var(--safe-bottom-real, env(safe-area-inset-bottom)));

@@ -285,17 +285,23 @@ async function save() {
 </script>
 
 <style scoped>
+/* 分段控件（v1.8.0）：玻璃槽整体一个容器，激活项是槽内滑块——
+   原来四个独立描边按钮平铺，视觉碎且和下方表单卡抢层次 */
 .tab-bar {
   display: flex;
-  gap: 8px;
-  padding: 10px 16px 12px;
+  gap: 4px;
+  padding: 4px;
+  margin: 12px 16px;
+  background: var(--chip);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
 }
 .tab-btn {
   flex: 1;
-  padding: 10px 0;
+  padding: 9px 0;
+  border: none;
   border-radius: var(--radius-md);
-  border: 1px solid var(--border);
-  background: var(--surface);
+  background: transparent;
   color: var(--text-secondary);
   font-size: 14px;
   font-weight: 600;
@@ -303,9 +309,12 @@ async function save() {
   transition: all 0.2s var(--easing);
 }
 .tab-btn.active {
-  background: var(--accent-dim);
-  border-color: var(--accent);
+  background: var(--surface);
   color: var(--accent-strong);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  border: 1px solid var(--glass-ring);
+  /* 激活滑块补回来：padding 里算了 border 高度，不然切换时文字跳 2px */
+  padding: 8px 0;
 }
 .form-card {
   margin: 0 16px 12px;

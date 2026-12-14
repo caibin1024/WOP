@@ -61,7 +61,7 @@
     </div>
 
     <!-- 思考中提示 -->
-    <div v-if="ai.isLoading" class="ai-loading-note">AI 正在思考，请稍候…</div>
+    <div v-if="ai.isLoading" class="ai-loading-note">{{ loadingText }}</div>
 
     <!-- 输入 + 圆形发送按钮 -->
     <div class="ai-composer">
@@ -103,7 +103,7 @@
                绝对定位子元素会随内容滚走，必须在滚动容器外、定位容器内 -->
           <div v-if="followingUp" class="reply-thinking">
             <div class="thinking-spinner"></div>
-            <div class="thinking-text">AI 正在思考…</div>
+            <div class="thinking-text">{{ ai.loadingStage === 'memory' ? '正在整理长期记忆…' : 'AI 正在思考…' }}</div>
           </div>
         </div>
 
@@ -157,6 +157,12 @@ const followingUp = ref(false)
 
 // 有 Key 且非加载中即可使用（会话在首次使用时自动建立）
 const canUse = computed(() => ai.hasApiKey && !ai.isLoading)
+
+// 等待文案分阶段（v1.8.1）：折叠记忆与生成回复是两次独立的 AI 调用，
+// 拆开提示让用户知道慢在哪一段，而不是干等一个黑盒转圈
+const loadingText = computed(() =>
+  ai.loadingStage === 'memory' ? '正在整理长期记忆…' : 'AI 正在思考，请稍候…'
+)
 
 // 弹窗完整对话：第 1 轮 question/reply + thread 里的追问轮
 const activeTurns = computed(() => {
@@ -383,7 +389,10 @@ function renderMarkdown(text) {
   line-height: 1.6;
   margin-bottom: 8px;
 }
-/* 记录列表 */
+/* 记录列表。横向必须留 padding：overflow 的裁剪边在 padding box，
+   卡片玻璃悬浮影（24px）紧贴裁剪线会被硬切成一圈假描边（用户点名的怪相）。
+   负 margin 抵消 .ai-body 的 16px 内边距——卡片位置不变，阴影有落脚空间；
+   底部 24px 是给最后一张卡的下坠影留的 */
 .ai-list {
   flex: 1;
   min-height: 0;
@@ -391,15 +400,18 @@ function renderMarkdown(text) {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding: 4px 0 12px;
+  margin: 0 -16px;
+  padding: 4px 16px 24px;
   -webkit-overflow-scrolling: touch;
 }
 .record-card {
   background: var(--surface);
-  border: 1px solid var(--border);
+  border: 1px solid var(--glass-ring);
   border-radius: var(--radius-lg);
   padding: 10px 14px;
   cursor: pointer;
+  /* 凸出玻璃三件套（v1.7.0），与全局 .card 同配方 */
+  box-shadow: var(--glass-highlight), var(--glass-shadow);
   transition: border-color 0.2s var(--easing), box-shadow 0.2s var(--easing);
 }
 .record-card:active {
@@ -526,8 +538,9 @@ function renderMarkdown(text) {
   height: 40px;
   border-radius: 50%;
   border: none;
-  background: var(--accent);
+  background: var(--accent-gradient);
   color: var(--on-accent);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 4px 12px var(--accent-glow);
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -542,19 +555,22 @@ function renderMarkdown(text) {
   opacity: 0.4;
   cursor: not-allowed;
 }
-/* 回复弹层 */
+/* 回复弹层。v1.7.0 毛玻璃：面板半透明靠 scrim+blur 保可读（长文 Markdown 依赖它） */
 .reply-overlay {
   position: fixed;
   inset: 0;
   background: var(--scrim);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(var(--blur-overlay));
+  -webkit-backdrop-filter: blur(var(--blur-overlay));
   display: flex;
   align-items: flex-end;
   z-index: 920;
 }
 .reply-sheet {
-  background: var(--bg-elevated);
+  background: var(--sheet-bg);
+  backdrop-filter: blur(var(--blur-xl));
+  -webkit-backdrop-filter: blur(var(--blur-xl));
+  box-shadow: 0 -8px 32px rgba(0, 0, 0, 0.25);
   border-radius: var(--radius-xl) var(--radius-xl) 0 0;
   width: 100%;
   height: min(88vh, 700px);

@@ -395,8 +395,15 @@ onMounted(async () => {
   position: fixed;
   inset: 0;
   z-index: 500;
+  /* 刻意保持不透明（首启背后无内容、reenter 背后是设置页会透底干扰；
+     --bg 变量全透明坑的前科也在这）。光斑与 body 同步只为材质语言统一，
+     改 body 背景必须回来同步这里 */
   background-color: var(--bg-base);
-  background-image: radial-gradient(ellipse 80% 50% at 50% -20%, var(--bg-glow), transparent),
+  background-image:
+    radial-gradient(ellipse 90% 75% at 5% 0%, var(--glow-blob-1), transparent 72%),
+    radial-gradient(ellipse 80% 60% at 98% 48%, var(--glow-blob-2), transparent 72%),
+    radial-gradient(ellipse 100% 70% at 45% 100%, var(--glow-blob-3), transparent 78%),
+    radial-gradient(ellipse 80% 50% at 50% -20%, var(--bg-glow), transparent),
     linear-gradient(180deg, var(--bg-base), var(--bg-deep));
   display: flex;
   flex-direction: column;
@@ -539,10 +546,12 @@ onMounted(async () => {
 .preset-card {
   text-align: left;
   background: var(--surface);
-  border: 1px solid var(--border);
+  border: 1px solid var(--glass-ring);
   border-radius: var(--radius-md);
   padding: 14px 16px;
   cursor: pointer;
+  /* 凸出玻璃三件套（v1.7.0），与全局 .card 同配方；选中态的 accent 描边叠加不冲突 */
+  box-shadow: var(--glass-highlight), var(--glass-shadow);
   transition: border-color 0.2s var(--easing);
 }
 .preset-card.selected {
@@ -616,10 +625,10 @@ onMounted(async () => {
   transition: all 0.2s var(--easing);
 }
 .day-seg-btn.current {
-  background: var(--accent);
+  background: var(--accent-gradient);
   color: var(--on-accent);
   border-color: transparent;
-  box-shadow: 0 4px 16px var(--accent-glow);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 4px 16px var(--accent-glow);
 }
 .slot-list {
   display: flex;

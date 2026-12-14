@@ -155,8 +155,8 @@ onBeforeUnmount(() => {
   align-items: center;
   padding: 6px 0 calc(6px + var(--safe-bottom-real, env(safe-area-inset-bottom)));
   background: var(--nav-bg);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(var(--blur-lg));
+  -webkit-backdrop-filter: blur(var(--blur-lg));
   border-top: 1px solid var(--border);
   position: sticky;
   bottom: 0;
@@ -174,15 +174,18 @@ onBeforeUnmount(() => {
   color: var(--text-secondary);
   text-decoration: none;
   font-size: 11px;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   min-width: 44px;
   min-height: 44px;
   justify-content: center;
-  transition: color 0.2s var(--easing);
+  transition: color 0.2s var(--easing), background 0.2s var(--easing);
 }
 
+/* 激活态：胶囊底（v1.8.0）——原「只变橙 + 投影」在六项里太弱，
+   玻璃导航上给一块 --accent-dim 胶囊，当前位置一眼可辨 */
 .nav-item.active {
   color: var(--accent);
+  background: var(--accent-dim);
 }
 
 .nav-item.active svg {
@@ -210,6 +213,8 @@ onBeforeUnmount(() => {
   z-index: 1000;
   pointer-events: none;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(var(--blur-md));
+  -webkit-backdrop-filter: blur(var(--blur-md));
 }
 .exit-fade-enter-active,
 .exit-fade-leave-active {

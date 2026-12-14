@@ -63,17 +63,22 @@ const grouped = computed(() =>
 </script>
 
 <style scoped>
+/* v1.7.0 毛玻璃：面板半透明靠 scrim+blur 保可读，-webkit 前缀必须带 */
 .picker-overlay {
   position: fixed;
   inset: 0;
   background: var(--scrim);
-  backdrop-filter: blur(4px);
+  backdrop-filter: blur(var(--blur-overlay));
+  -webkit-backdrop-filter: blur(var(--blur-overlay));
   display: flex;
   align-items: flex-end;
   z-index: 910;
 }
 .picker-sheet {
-  background: var(--bg-elevated);
+  background: var(--sheet-bg);
+  backdrop-filter: blur(var(--blur-xl));
+  -webkit-backdrop-filter: blur(var(--blur-xl));
+  box-shadow: 0 -8px 32px rgba(0, 0, 0, 0.25);
   border-radius: var(--radius-xl) var(--radius-xl) 0 0;
   width: 100%;
   max-height: 85vh;

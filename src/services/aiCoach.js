@@ -44,6 +44,12 @@ const CYCLE_TYPE_LABELS = { push: 'Push 推日', pull: 'Pull 拉日', legs: 'Leg
 
 // 滚动对话窗口：只保留最近 N 条真实对话消息（data/ask/preset/reply），更早的折叠进长期记忆
 export const MEMORY_WINDOW_SIZE = 30
+// 折叠阈值：溢出消息攒到这么多条才真正执行一次记忆折叠。
+// 窗口 30 + 每轮问答 +2~3 条 > 30 恒成立——若溢出即折，窗口饱和后每次提问都要
+// 串行跑两次 AI（先重写记忆再答正题），是咨询响应慢的主因之一（v1.8.1 用户反馈）。
+// 放大到 6 ≈ 每 3 问折一次，砍掉约 2/3 的折叠调用；窗口峰值 36 条，输入略增
+// （prefill 并行、便宜）换生成次数大降。整理 prompt/模型/字数上限均不变，回复质量不受影响。
+export const MEMORY_FOLD_THRESHOLD = 6
 // 长期记忆上限（字符数）：超限时 AI 更新记忆做去重精简，保留关键事实
 export const MEMORY_MAX_CHARS = 2000
 

@@ -1,7 +1,7 @@
 # CLAUDE.md — WOP 健身 App 项目须知
 
 > 供 AI 助手（及新接手的人）快速上手。改代码前请先读完「已知坑与地雷」一节。
-> 最后更新：2026-11-11（v1.6.0：布局重构——六项底部导航 力量/有氧/训练分析/记录/动作库/个人、有氧记录并入记录页时间线、「AI 咨询」UI 更名「训练分析」（路由/表名不变）；2026-11-10 v1.5.0：AI 咨询连续对话（回复弹窗内追问，`thread` 列）；2026-10-15 v1.4.0：首次启动配置引导 + web 端 jeep-sqlite 持久化修复；2026-10-13 v1.3.0：自增动作库 + 可配置训练周期 + 训练日志补录；2026-09-30 含 v1.2.0 未发版修复：web 端 jeep-sqlite 初始化）
+> 最后更新：2026-12-02（v1.8.1：AI 咨询提速——记忆折叠降频（溢出 ≥ `MEMORY_FOLD_THRESHOLD`(6) 才折，原「>0 即折」导致窗口饱和后每次提问串行跑两次 AI）+ 等待文案分阶段（`loadingStage`：整理记忆/生成回复）；2026-11-18 v1.8.0：UI 视觉重设计——深色 surface 提亮至 0.15「暗底亮面」、浅色卡换白霜（hover/active 保持灰族）、新 token `--chip`/`--field`/`--accent-gradient`、小件去 backdrop-filter（blur 预算留给结构层）、全局 SVG 噪点、今日页教学行内化（密度翻倍、一屏 7 卡）、有氧页签分段控件、导航激活胶囊、橙按钮渐变+顶缘高光；2026-11-13 v1.7.0：全页毛玻璃材质——四级 blur 分级、body 三层光斑罩满全高、卡片凸出四件套（切边环/双切面/双层浮影/tint）、6 处 sheet 玻璃化、sticky 页头与底部导航真模糊；2026-11-11 v1.6.0：布局重构——六项底部导航 力量/有氧/训练分析/记录/动作库/个人、有氧记录并入记录页时间线、「AI 咨询」UI 更名「训练分析」（路由/表名不变）；2026-11-10 v1.5.0：AI 咨询连续对话（回复弹窗内追问，`thread` 列）；2026-10-15 v1.4.0：首次启动配置引导 + web 端 jeep-sqlite 持久化修复；2026-10-13 v1.3.0：自增动作库 + 可配置训练周期 + 训练日志补录；2026-09-30 含 v1.2.0 未发版修复：web 端 jeep-sqlite 初始化）
 
 ## 项目是什么
 
@@ -120,7 +120,7 @@ android/        Capacitor Android 工程（MainActivity.java 之外基本不用�
 
 1. **长期记忆**：`app_meta` → `ai_memory`，AI 增量维护的要点档案（目标/伤病史/动作趋势/历史结论）。有新增才更新，**合并**而非重新压缩，避免早期信息被反复稀释
 2. **数据概览**：每次提问前本地 SQL 现算（今日计划 / 各动作 PR / 体重走势 / 有氧累计），动态注入。数字永远实时，不依赖 AI"记住"
-3. **滚动窗口**：`ai_messages` 只保留最近 `MEMORY_WINDOW_SIZE`(30) 条真实对话，更早的折叠进长期记忆
+3. **滚动窗口**：`ai_messages` 只保留最近 `MEMORY_WINDOW_SIZE`(30) 条真实对话，更早的折叠进长期记忆。**折叠按 `MEMORY_FOLD_THRESHOLD`(6) 降频**（v1.8.1）：溢出 ≥6 才执行一次 `maintainMemory()`——「>0 即折」在窗口饱和后（每轮问答 +2 条恒 >30）会让每次提问串行跑两次 AI（先重写记忆再答正题），是咨询慢的主因；阈值内窗口峰值 36 条，整理 prompt/模型/字数上限均不变，只降频率不降质量
 
 请求组装顺序（`sendRequest`）：`system(含记忆) → 初始上下文(个人资料) → 数据概览 → 滚动窗口 → 增量数据 → 用户提问`
 
@@ -185,15 +185,19 @@ android/        Capacitor Android 工程（MainActivity.java 之外基本不用�
 - **`addLogSet` 只做参数推导（组号/日型/动作名快照），执行复用 `logSet`**：INSERT 与"今日 `loadTodayLogs`、总是 `loadHistory`"的重载语义只此一份，别在两处复制分叉。补录今天会推高 `hasTodayLog` → 今日页切完成态、`saveAllToday` 不可达，两者**结构性互斥**，组号不可能冲突（详情页补录入口与今日页归档的先后两条路径都论证过）。
 - **历史详情页补录的新建态用 `'new:'+exerciseId` 哨兵写进 `editingId`**：单变量保证「行内编辑」与「补录行」结构性互斥，且现有 `BackLayer(show="editingId !== ''")` 天然覆盖新建行——别另开一个状态变量。动作级合成卡片（`logs:[]`）的 `name` 必须走 `?.` 兜底链，换动作按钮对 0 组隐藏，`openSwapPicker` 开头要取消 pending 新建态（防批量换 id 后卡片错位）。
 - `wde.special` 不存在，只有 `wde.exercise.special`——别写错层级。
+- **今日页教学链依赖 `.exercise-info { flex: 1 }`**（v1.8.0 踩坑）：`.teach-link` 靠 `margin-left: auto` 推到 meta 行最右，父级 `.exercise-info` 不撑满时只在内容宽度内推，会停在卡片水平中部——正好压在 `.exercise-head` 的点击中心，用户点卡片中部想展开时会误触教学弹层（Playwright 点 `.exercise-head` 几何中心直接复现）。删 `flex: 1` 前先量元素位置。
 
 ### 前端 / Vue
 
 - **模板里只能引用 store 已经 `return` 出去的属性**。引用未导出的属性构建期不报错（生产模式静默返回 `undefined`），但一旦取它的子属性（`.length` 之类）就会在渲染时抛错；**而 `CalendarCard.vue` 的日历网格和底部弹窗属于同一个组件、同一个 render 函数 —— 弹窗模板抛错，整块日历卡片一起消失**（历史上真发生过：长按日历后整个日历组件不见了，只剩训练记录）。改 store 的导出面时务必同步检查模板；往这个弹窗里加东西要格外保守（只引用已导出属性、别写复杂表达式）。同款雷在混排时间线也有：`HistoryView` 纯有氧日的 `historyByDate[date]` 是 `undefined`，模板必须走 `hasTraining()` / `dayChip()` 这类判空 helper，别直接取 `.length`。
 - **CSS 变量以 `src/styles/main.css` 为准，没有 `--bg`**（只有 `--bg-base` / `--bg-deep` / `--bg-elevated`）。`var(--bg)` 引用不存在的变量**不报错、静默按透明处理**——全屏浮层写了它就是透明底：首启模式底下恰好只有 body 看不出来，重进/叠加模式直接透穿背后的页面（v1.4.0 的 `OnboardingWizard` 真踩过：`mode="reenter"` 挂在设置页上整个透穿）。全屏层背景对齐 body：`--bg-base` + 同款 radial/linear 渐变。
+- **body 背景（渐变 + 三层光斑）全库两份副本：`main.css` 的 body 与 `OnboardingWizard.vue` 的 `.wizard-root`**。wizard 刻意保持不透明——首启背后无内容、reenter 背后是设置页会透底（上一条 `--bg` 坑同源），毛玻璃只在它身上落了光斑层不落 blur。**改 body 背景必须同步 `.wizard-root`**，否则全屏引导与正文材质语言脱节（光斑 token 改一处忘一处就是典型）。
+- **滚动容器（`overflow-y:auto`）的裁剪边在 padding box，会把子卡片的玻璃悬浮影硬切成一圈假描边**（v1.7.0 打包后真踩：训练分析 `.ai-list` 记录卡阴影被截断，用户点名）。装玻璃卡的滚动列表**自身要留横向/底部 padding 给影子落脚空间**，配负 margin 抵消父级内边距（卡片位置不变，见 `AiConsultView.vue` 的 `.ai-list`）；或者让裁剪边落在屏幕边缘（影子超出屏幕，截断看不见）。修阴影先看容器裁剪，别只调卡片本身。
 
 ### 工具链
 
 - **数行号要用 UTF-8 读文件**。PowerShell 5.1 的 `Get-Content` / `Select-String` 默认按 GBK 解码无 BOM 的 UTF-8 源码，中文注释里的三字节序列会吞掉换行符，导致行号偏小、定位到错误的代码。
+- **Playwright 截图验收必须用目标页 h1 文本作路由切换判据**（v1.8.0 踩坑）：hash 路由页内切页后，`.bottom-nav` 等全局元素在旧页面上立即满足 `waitFor`，此时按快门会拍到上一页——v1.8.0 验收时 12 张截图里 5 张是重复内容（md5 相同）才暴露。正确姿势：等 `location.hash` 匹配 **且该页 h1 文本出现**再截图；截完先算 md5 查重。
 
 ## 风格约定
 
@@ -201,6 +205,8 @@ android/        Capacitor Android 工程（MainActivity.java 之外基本不用�
 - 注释写**为什么**（尤其是反直觉的取舍、踩过的坑），不写"做了什么"——代码本身能说明
 - 该文件之外的改动尽量小步、可回滚；没有测试兜底，宁可保守
 - 用户会自己真机试用后反馈，不要主动加没被要求的功能
+- **全页毛玻璃材质（2026-11-13 起，v1.8.0 视觉重设计）**：四级 blur token 落在 `main.css`——`--blur-sm`(备用，v1.8.0 起小件不再单独 blur) / `--blur-md`(16px 卡片) / `--blur-lg`(24px sticky 页头、底部导航) / `--blur-xl`(32px sheet 面板) / `--blur-overlay`(12px sheet 遮罩)。**blur 只给背后有内容滚动/叠层的表面**：in-flow 卡片背后只有 body 渐变+光斑，卡片玻璃感靠四件套——`--surface` tint + `--glass-ring` 切边环（比 `--border` 亮一档）+ `--glass-highlight` 双切面（顶亮底暗，给「凸出来的玻璃」厚度感）+ `--glass-shadow` 双层浮影（贴地影+悬浮影）；body 三层光斑 `--glow-blob-1/2/3` 必须**罩满视口全高**（首版只堆顶部，中下部纯色死区被用户点名）——它们是「有内容可磨/可透」的供给源（关掉 = alpha 归零）。新增 `backdrop-filter` **必须带 `-webkit-` 前缀**（历史 5 处 sheet 遮罩漏过前缀）；sheet 面板用 `--sheet-bg`、sticky 页头用 `--sticky-bg`，别写回 `--bg-elevated`（不透明，磨不出玻璃感）
+- **v1.8.0 视觉重设计的关键 token 约定（改动前先读 token 注释）**：①深色 `--surface` 0.15 =「暗底亮玻璃」下限（0.12 读作灰铁板）；②浅色 `--surface` 是**白霜**（0.55），但 `--surface-hover/active` **保持灰族**——它们是反馈色不是卡片，全库几十处无边框小件直接消费，换白霜会隐形；③`--chip`（无边框小件专用：.tag）、`--field`（输入井，比卡面更凹）与 `--surface` **解耦**——浅色卡换霜后小件/输入不能再共用 surface；④主 CTA 一律 `--accent-gradient` + `inset 0 1px 0 rgba(255,255,255,.28)` 顶缘高光，**渐变按钮 active 用 `filter: brightness(0.94)`**（渐变换不动色）；20px 小圆点（开关滑块/step-dot/cycle-day 高亮）保持纯色 `--accent`，渐变小件看不出差别；⑤全局噪点 `body::after`（SVG feTurbulence，opacity 0.04，pointer-events:none）压最顶层给材质密度，勿调过 0.08；⑥浅色 `--glass-ring` 必须是冷灰（`.card` 的 border 直接吃它，白环贴白底隐形）；⑦教学入口是卡片 meta 行的文字链 `.teach-link`（`@click.stop`），不是独立按钮——别再给卡片加全宽按钮
 
 ## 待办 / 已知未修
 

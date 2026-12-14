@@ -785,10 +785,10 @@ onMounted(async () => {
   transition: all 0.2s var(--easing);
 }
 .theme-seg-btn.current {
-  background: var(--accent);
+  background: var(--accent-gradient);
   color: var(--on-accent);
   border-color: transparent;
-  box-shadow: 0 4px 16px var(--accent-glow);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 4px 16px var(--accent-glow);
 }
 .theme-seg-btn:active {
   transform: scale(0.97);
@@ -799,8 +799,10 @@ onMounted(async () => {
 }
 .setting-group {
   background: var(--surface);
-  border: 1px solid var(--border);
+  border: 1px solid var(--glass-ring);
   border-radius: var(--radius-md);
+  /* 凸出玻璃三件套（v1.7.0），与全局 .card 同配方 */
+  box-shadow: var(--glass-highlight), var(--glass-shadow);
   overflow: hidden;
 }
 .setting-row {

@@ -11,14 +11,17 @@
   --bg-base: #0A0E27;
   --bg-elevated: #12152B;
 
-  /* 卡片：半透明玻璃层 */
-  --surface: rgba(255, 255, 255, 0.04);
-  --surface-hover: rgba(255, 255, 255, 0.07);
-  --surface-active: rgba(255, 255, 255, 0.1);
+  /* 卡片：亮玻璃层（v1.8.0 再提亮——液态玻璃要「暗底亮面」，0.12 在深底上读作灰铁板） */
+  --surface: rgba(255, 255, 255, 0.15);
+  --surface-hover: rgba(255, 255, 255, 0.19);
+  --surface-active: rgba(255, 255, 255, 0.26);
+  /* 无边框小件专用（.tag 等）：与 surface 解耦——浅色下 surface 会换白霜，
+     白霜小件在白底上没有轮廓，小件必须留在灰 tint 族 */
+  --chip: rgba(255, 255, 255, 0.16);
 
-  /* 边框：细线半透 */
-  --border: rgba(255, 255, 255, 0.09);
-  --border-strong: rgba(255, 255, 255, 0.16);
+  /* 边框：细线半透（玻璃轮廓，浅色主题下它是主要形状来源） */
+  --border: rgba(255, 255, 255, 0.13);
+  --border-strong: rgba(255, 255, 255, 0.24);
 
   /* 文字 */
   --text-primary: #EDEDEF;
@@ -31,6 +34,12 @@
   --accent-glow: rgba(249, 115, 22, 0.18);
   --accent-dim: rgba(249, 115, 22, 0.12);
   --on-accent: #1A0A02;
+  /* 主 CTA 渐变（v1.8.0）：纯平橙在玻璃世界里像贴纸，渐变+顶高光给按钮体积感 */
+  --accent-gradient: linear-gradient(135deg, #FB923C 0%, #F97316 55%, #EA580C 100%);
+
+  /* 输入井：比卡面更「凹」的填充（深色略暗/浅色灰井），与 --surface 解耦——
+     卡片换白霜后输入框不能再共用 surface，否则白霜叠白霜只剩一道边框 */
+  --field: rgba(0, 0, 0, 0.2);
 
   --success: #22C55E;
   --success-dim: rgba(34, 197, 94, 0.12);
@@ -63,12 +72,35 @@
   color-scheme: dark;
   --bg-glow: rgba(249, 115, 22, 0.06); /* 页面顶部装饰光晕 */
   --scrim: rgba(5, 6, 10, 0.7);        /* 底部面板/弹层遮罩 */
-  --nav-bg: rgba(10, 14, 39, 0.85);    /* 底部导航玻璃背景 */
-  --hint-bg: rgba(5, 6, 10, 0.9);      /* 「再按一次退出」胶囊 */
+  --nav-bg: rgba(10, 14, 39, 0.72);    /* 底部导航玻璃背景（更透，让滚动内容透出被磨砂） */
+  --hint-bg: rgba(5, 6, 10, 0.82);     /* 「再按一次退出」胶囊 */
   --hint-text: #FFFFFF;
   --type-push: #f87171;                /* 推日类型文字 */
   --type-pull: #38bdf8;                /* 拉日类型文字 */
   --type-legs: #a78bfa;                /* 腿日类型文字 */
+
+  /* 玻璃材质分级（v1.7.0）：blur 只给「背后有内容滚动/叠层」的表面——
+     in-flow 卡片背后只有平滑 body 渐变，blur 是 no-op，靠 tint+高光+浮影出玻璃感 */
+  --blur-sm: 8px;        /* 备用档（v1.8.0 起小件不再单独 blur——嵌套在已磨砂的卡上是 no-op 还耗性能） */
+  --blur-md: 16px;       /* 卡片 */
+  --blur-lg: 24px;       /* sticky 页头、底部导航（背后有真实滚动内容，blur 主战场） */
+  --blur-xl: 32px;       /* sheet 面板 */
+  --blur-overlay: 12px;  /* sheet 遮罩（原 4px 磨不出玻璃） */
+
+  --sheet-bg: rgba(18, 21, 43, 0.78);   /* sheet 玻璃底（从 --bg-elevated 派生），配合 scrim+blur 保可读 */
+  --sticky-bg: rgba(10, 14, 39, 0.72);  /* sticky 页头玻璃底（从 --bg-base 派生），滚动内容从下方穿过被磨砂 */
+
+  /* 凸出玻璃三件套：顶亮底暗双切面（厚度感）+ 贴地影/悬浮影双层浮起（抬升感）+ 比 --border 亮的切边环。
+     强度按用户反馈多轮加码（v1.7.0→v1.8.0 再提顶缘/切边环），再加只调这三个 token，别散到各卡片里 */
+  --glass-highlight: inset 0 2px 0 rgba(255, 255, 255, 0.32), inset 0 -1px 0 rgba(0, 0, 0, 0.4);
+  --glass-shadow: 0 3px 6px rgba(0, 0, 0, 0.25), 0 24px 48px rgba(0, 0, 0, 0.5);
+  --glass-ring: rgba(255, 255, 255, 0.34);
+
+  /* body 光斑：给卡片的 backdrop-filter 有内容可磨、给浅色主题提供显色底。
+     关掉 = 三个 alpha 归零即可，结构不动。v1.8.0 整体加深约 18%：亮玻璃要有更浓的色彩可透 */
+  --glow-blob-1: rgba(249, 115, 22, 0.26);   /* 橙（accent），左上——alpha 按用户反馈加深，让卡内外对比更明显 */
+  --glow-blob-2: rgba(56, 189, 248, 0.2);    /* 天蓝（type-pull），右中 */
+  --glow-blob-3: rgba(167, 139, 250, 0.22);  /* 紫（type-legs），底部 */
 }
 
 * {
@@ -87,7 +119,16 @@ body {
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC',
     'Microsoft YaHei', Roboto, 'Helvetica Neue', sans-serif;
   background: var(--bg-base);
-  background-image: radial-gradient(ellipse 80% 50% at 50% -20%, var(--bg-glow), transparent),
+  /* 三层光斑（v1.7.0 毛玻璃）：给 in-flow 卡片的 backdrop-filter 有内容可磨、
+     给浅色主题提供显色底——平滑渐变上 blur 是 no-op，玻璃感全靠光斑透出。
+     必须罩满全高：卡片铺满整个视口，光斑只堆顶部的话中下部是纯色渐变，看不出透明感
+     （首版 50%×35% 只到 y≈30%，用户反馈中下部死区）。
+     关掉 = --glow-blob-* alpha 归零，结构不动。与 OnboardingWizard .wizard-root 同款，改这里要同步 */
+  background-image:
+    radial-gradient(ellipse 90% 75% at 5% 0%, var(--glow-blob-1), transparent 72%),
+    radial-gradient(ellipse 80% 60% at 98% 48%, var(--glow-blob-2), transparent 72%),
+    radial-gradient(ellipse 100% 70% at 45% 100%, var(--glow-blob-3), transparent 78%),
+    radial-gradient(ellipse 80% 50% at 50% -20%, var(--bg-glow), transparent),
     linear-gradient(180deg, var(--bg-base), var(--bg-deep));
   color: var(--text-primary);
   line-height: 1.5;
@@ -100,15 +141,33 @@ body {
   height: 100%;
 }
 
-/* ---------- 通用卡片：玻璃层 ---------- */
+/* 全局噪点（v1.8.0，ppvi 玻璃纵深）：SVG feTurbulence 颗粒压在最顶层，
+   给平滑渐变/大色块玻璃一层「材质密度」，避免数码味的过分干净。
+   pointer-events:none 不挡交互；opacity 控制在 0.04（skill 推荐 0.03-0.08 下沿，过重显脏） */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647; /* 压全屏但永不拦截点击 */
+  pointer-events: none;
+  opacity: 0.04;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 160px 160px;
+}
+
+/* ---------- 通用卡片：凸出玻璃层 ----------
+   三要素 = tint（--surface）+ 双切面高光/浮影（--glass-highlight/shadow）+ 切边环（--glass-ring）；
+   背后的 body 大光斑经 blur(16px) 磨出磨砂底，顶亮底暗切面给出「一块凸出来的玻璃」厚度感。
+   blur 对纯色区仍是 no-op，真正磨砂主战场留给背后有滚动内容的表面（页头/导航/sheet） */
 .card {
   background: var(--surface);
-  border: 1px solid var(--border);
+  border: 1px solid var(--glass-ring);
   border-radius: var(--radius-lg);
   padding: var(--sp-4);
   margin-bottom: var(--sp-3);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(var(--blur-md));
+  -webkit-backdrop-filter: blur(var(--blur-md));
+  box-shadow: var(--glass-highlight), var(--glass-shadow);
 }
 
 .card-title {
@@ -121,7 +180,10 @@ body {
   letter-spacing: 0.2px;
 }
 
-/* ---------- 通用按钮 ---------- */
+/* ---------- 通用按钮 ----------
+   v1.8.0 小件不再单独 backdrop-filter：按钮/输入大多叠在已有 blur 的卡片上，
+   嵌套磨砂纯耗性能且视觉无差（背后是平滑 tint，blur 是 no-op）；移动端每屏
+   backdrop-filter 预算有限，留给页头/导航/sheet/卡片这些真有东西可磨的层 */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -146,14 +208,15 @@ body {
 }
 
 .btn-primary {
-  background: var(--accent);
+  background: var(--accent-gradient);
   border-color: transparent;
   color: var(--on-accent);
-  box-shadow: 0 4px 20px var(--accent-glow);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 4px 20px var(--accent-glow);
 }
 
 .btn-primary:active {
-  background: var(--accent-strong);
+  /* 渐变背景换不动色，压亮度即为按压反馈 */
+  filter: brightness(0.94);
 }
 
 .btn-success {
@@ -180,10 +243,12 @@ body {
   z-index: 40; /* 低于 bottom-nav(100) 与底部面板(900) */
   /* 顶部安全区并入标题块，整块从屏幕顶端 y=0 盖下来（不孤立的一道杠） */
   padding: calc(var(--sp-4) + var(--safe-top-real, env(safe-area-inset-top))) var(--sp-4) var(--sp-4);
-  /* 不透明背景：复用 body 的背景栈，静止时与页面无缝融合，滚动时遮住下方内容 */
-  background-color: var(--bg-base);
-  background-image: radial-gradient(ellipse 80% 50% at 50% -20%, var(--bg-glow), transparent),
-    linear-gradient(180deg, var(--bg-base), var(--bg-deep));
+  /* 玻璃头：滚动内容从下方穿过被磨砂（--sticky-bg 半透明 + blur-lg），
+     原「不透明复用 body 渐变」已随毛玻璃改造退场——body 渐变副本见 body 与 OnboardingWizard 两处 */
+  background: var(--sticky-bg);
+  backdrop-filter: blur(var(--blur-lg));
+  -webkit-backdrop-filter: blur(var(--blur-lg));
+  border-bottom: 1px solid var(--border);
 }
 
 .page-header h1 {
@@ -235,7 +300,9 @@ body {
 }
 
 .tag {
-  background: var(--surface-hover);
+  /* --chip 而非 --surface-hover：浅色主题 surface 系换白霜后，
+     无边框小件必须留在灰 tint 族才能在白霜卡上显形 */
+  background: var(--chip);
   padding: 2px 8px;
   border-radius: 20px;
   font-size: 11px;
@@ -251,10 +318,10 @@ body {
   border-radius: 4px;
 }
 
-/* ---------- 输入框 ---------- */
+/* ---------- 输入框（凹陷井：--field 比卡面暗一档，见 token 注释） ---------- */
 .set-input, .form-input {
   min-height: 46px;
-  background: var(--surface);
+  background: var(--field);
   border: 1px solid var(--border);
   color: var(--text-primary);
   border-radius: var(--radius-md);
@@ -305,14 +372,21 @@ html[data-theme="light"] {
   --bg-base: #FFFFFF;
   --bg-elevated: #FFFFFF;
 
-  /* 卡片：暗色低透明压在浅底 */
-  --surface: rgba(15, 23, 42, 0.05);
-  --surface-hover: rgba(15, 23, 42, 0.08);
-  --surface-active: rgba(15, 23, 42, 0.12);
+  /* 卡片：白霜（v1.8.0 换霜——浅底玻璃的标准解法是白 tint + blur，
+     灰 tint 压在近白底上发闷像塑料；光斑从霜下透出才有玻璃感。
+     只有 --surface 换霜：hover/active 是「反馈色」不是「卡片」，
+     全库几十处无边框小件直接吃它们，换白霜会在白底上隐形） */
+  --surface: rgba(255, 255, 255, 0.55);
+  --surface-hover: rgba(15, 23, 42, 0.1);
+  --surface-active: rgba(15, 23, 42, 0.17);
+  --chip: rgba(15, 23, 42, 0.08);
 
-  /* 边框 */
-  --border: rgba(15, 23, 42, 0.08);
-  --border-strong: rgba(15, 23, 42, 0.14);
+  /* 输入井：浅色下比白霜卡更实的冷灰，凹陷感靠明度差 */
+  --field: rgba(15, 23, 42, 0.06);
+
+  /* 边框（浅色玻璃的轮廓承重墙，白霜下要更清楚） */
+  --border: rgba(15, 23, 42, 0.12);
+  --border-strong: rgba(15, 23, 42, 0.2);
 
   /* 文字 */
   --text-primary: #111827;
@@ -333,12 +407,22 @@ html[data-theme="light"] {
   /* 主题语义 token */
   --bg-glow: rgba(249, 115, 22, 0.04);
   --scrim: rgba(17, 24, 39, 0.45);
-  --nav-bg: rgba(255, 255, 255, 0.85);
-  --hint-bg: rgba(17, 24, 39, 0.92);
+  --nav-bg: rgba(255, 255, 255, 0.78);
+  --hint-bg: rgba(17, 24, 39, 0.85);
   --hint-text: #FFFFFF;
   --type-push: #DC2626;
   --type-pull: #0284C7;
   --type-legs: #7C3AED;
+
+  /* 玻璃材质（浅色覆盖；blur 分级与主题无关，重复定义只为变量作用域完整） */
+  --sheet-bg: rgba(255, 255, 255, 0.86);
+  --sticky-bg: rgba(255, 255, 255, 0.8);
+  --glass-highlight: inset 0 2px 0 #FFFFFF, inset 0 -1px 0 rgba(15, 23, 42, 0.14); /* 浅色顶缘纯白才够亮，底缘冷灰切面 */
+  --glass-shadow: 0 3px 6px rgba(15, 23, 42, 0.08), 0 18px 40px rgba(15, 23, 42, 0.14); /* v1.8.0 浅色浮影减淡——白霜本身已够跳，重影发脏 */
+  --glass-ring: rgba(15, 23, 42, 0.16);   /* .card 的 border 直接吃这个值——白霜卡轮廓必须冷灰，白环贴白底隐形 */
+  --glow-blob-1: rgba(249, 115, 22, 0.3);   /* 浅底近白，光斑要更显色才透得出（白霜下再加深） */
+  --glow-blob-2: rgba(56, 189, 248, 0.24);
+  --glow-blob-3: rgba(167, 139, 250, 0.2);
 }
 
 /* 浅色下 WebView 原生日期控件图标已自动变深，取消深色专用反相。

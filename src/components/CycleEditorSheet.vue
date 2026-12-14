@@ -148,18 +148,23 @@ async function save() {
 </script>
 
 <style scoped>
-/* sheet 骨架与 ExerciseFormSheet 同源（.sheet-* 是 CalendarCard 的局部样式，用的地方都得自带一份） */
+/* sheet 骨架与 ExerciseFormSheet 同源（.sheet-* 是 CalendarCard 的局部样式，用的地方都得自带一份）；
+   v1.7.0 毛玻璃同步改造，-webkit 前缀必须带 */
 .sheet-overlay {
   position: fixed;
   inset: 0;
   background: var(--scrim);
-  backdrop-filter: blur(4px);
+  backdrop-filter: blur(var(--blur-overlay));
+  -webkit-backdrop-filter: blur(var(--blur-overlay));
   display: flex;
   align-items: flex-end;
   z-index: 910;
 }
 .sheet {
-  background: var(--bg-elevated);
+  background: var(--sheet-bg);
+  backdrop-filter: blur(var(--blur-xl));
+  -webkit-backdrop-filter: blur(var(--blur-xl));
+  box-shadow: 0 -8px 32px rgba(0, 0, 0, 0.25);
   border-radius: var(--radius-xl) var(--radius-xl) 0 0;
   width: 100%;
   padding: 20px 20px calc(24px + var(--safe-bottom-real, env(safe-area-inset-bottom)));

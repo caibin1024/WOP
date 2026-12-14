@@ -45,7 +45,7 @@
         <div class="exercise-list">
           <div v-for="(wde, idx) in training.todayExercises" :key="wde.exerciseId" class="card exercise-card"
                :class="{ 'is-warmup': wde.exercise.category === 'warmup' }">
-            <!-- 动作头 -->
+            <!-- 动作头（教学入口收进 meta 行——原全宽按钮每卡占一行，26 个动作的页面腰斩一半） -->
             <div class="exercise-head" @click="toggleExpand(idx)">
               <div class="exercise-info">
                 <div class="exercise-name-row">
@@ -56,17 +56,15 @@
                   <span>{{ setCount(idx) || wde.targetSets }}组 × {{ repsLabel(wde) }}</span>
                   <span v-if="wde.exercise.isMachine" class="tag">器械</span>
                   <span v-else class="tag">自由</span>
+                  <button class="teach-link" @click.stop="openTeach(wde.exercise)">
+                    <AppIcon name="teach" :size="13" />
+                    <span>教学</span>
+                  </button>
                 </div>
               </div>
               <AppIcon :name="expandedIdx === idx ? 'chevron-down' : 'chevron-right'"
                        :size="18" style="color: var(--text-tertiary)" />
             </div>
-
-            <!-- 教学入口 -->
-            <button class="teach-btn" @click="openTeach(wde.exercise)">
-              <AppIcon name="teach" :size="16" />
-              <span>查看动作教学</span>
-            </button>
 
             <!-- 展开详情：记录输入 -->
             <div v-if="expandedIdx === idx" class="exercise-detail">
@@ -454,6 +452,12 @@ onUnmounted(async () => {
   cursor: pointer;
   min-height: 44px;
 }
+/* 必须撑满剩余宽度：否则 info 按内容收缩，meta 行里教学链的 margin-left:auto
+   推不到最右，会停在卡片中部——正好压在 head 中心，点卡片中部展开时误触教学弹层 */
+.exercise-info {
+  flex: 1;
+  min-width: 0;
+}
 .exercise-name-row {
   display: flex;
   align-items: center;
@@ -473,26 +477,23 @@ onUnmounted(async () => {
   flex-wrap: wrap;
 }
 
-.teach-btn {
-  width: 100%;
-  margin-top: 10px;
-  background: var(--surface-hover);
-  color: var(--text-secondary);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  padding: 9px;
-  font-size: 13px;
-  cursor: pointer;
-  display: flex;
+/* 教学入口：meta 行内文字链（原全宽按钮已删——密度问题见 exercise-head 注释）。
+   @click.stop 已在模板里，不会冒泡触发展开 */
+.teach-link {
+  margin-left: auto;
+  display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: 6px;
-  transition: all 0.2s var(--easing);
+  gap: 4px;
+  background: none;
+  border: none;
+  color: var(--accent-strong);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 6px 2px; /* 扩大热区到 ~28px，不撑破行高 */
+  cursor: pointer;
 }
-.teach-btn:hover {
-  color: var(--accent);
-  border-color: var(--accent);
-  background: var(--accent-dim);
+.teach-link:active {
+  opacity: 0.7;
 }
 
 .exercise-detail {
@@ -590,18 +591,22 @@ onUnmounted(async () => {
   font-size: 16px;
 }
 
-/* 教学底部弹层 */
+/* 教学底部弹层。v1.7.0 毛玻璃：面板半透明靠 scrim+blur 保可读，-webkit 前缀必须带 */
 .teach-overlay {
   position: fixed;
   inset: 0;
   background: var(--scrim);
-  backdrop-filter: blur(4px);
+  backdrop-filter: blur(var(--blur-overlay));
+  -webkit-backdrop-filter: blur(var(--blur-overlay));
   display: flex;
   align-items: flex-end;
   z-index: 900;
 }
 .teach-sheet {
-  background: var(--bg-elevated);
+  background: var(--sheet-bg);
+  backdrop-filter: blur(var(--blur-xl));
+  -webkit-backdrop-filter: blur(var(--blur-xl));
+  box-shadow: 0 -8px 32px rgba(0, 0, 0, 0.25);
   border-radius: var(--radius-xl) var(--radius-xl) 0 0;
   width: 100%;
   max-height: 85vh;

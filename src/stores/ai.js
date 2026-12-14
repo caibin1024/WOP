@@ -7,6 +7,7 @@ import {
   SYSTEM_PROMPT,
   MEMORY_SYSTEM_PROMPT,
   MEMORY_WINDOW_SIZE,
+  MEMORY_FOLD_THRESHOLD,
   buildInitialContext,
   buildDataUpdate,
   buildDataOverview,
@@ -44,6 +45,9 @@ export const useAiStore = defineStore('ai', () => {
   const hasConversation = computed(() => messages.value.length > 0)
   const records = ref([]) // 咨询记录列表（最新在前）
   const isLoading = ref(false)
+  // 请求阶段（v1.8.1）：'' | 'memory' | 'reply'——把黑盒等待拆成可知的两段，
+  // 用户能看出慢是在整理记忆还是在生成回复（配合 MEMORY_FOLD_THRESHOLD 降频使用）
+  const loadingStage = ref('')
   const error = ref('')
 
   async function load() {
@@ -198,6 +202,8 @@ export const useAiStore = defineStore('ai', () => {
    * 长期记忆维护：把窗口外的旧消息（含旧架构遗留的 init/summary）增量合并进长期记忆，
    * 然后从 ai_messages 删除，窗口只保留最近 MEMORY_WINDOW_SIZE 条真实对话。
    * 首次咨询时若旧会话超窗，会在这里自然完成历史迁移（不主动删数据、不丢历史）。
+   * 折叠按 MEMORY_FOLD_THRESHOLD 降频（v1.8.1）：溢出即折会让窗口饱和后每次提问
+   * 都串行跑两次 AI（先重写记忆再答正题），是咨询慢的主因——攒够阈值才折一次。
    */
   async function maintainMemory() {
     const all = [...messages.value].sort((a, b) => a.seq - b.seq)
@@ -206,7 +212,8 @@ export const useAiStore = defineStore('ai', () => {
       ...all.filter(m => m.kind === 'init' || m.kind === 'summary'),
       ...dialog.slice(0, Math.max(0, dialog.length - MEMORY_WINDOW_SIZE))
     ]
-    if (!overflow.length) return
+    if (overflow.length < MEMORY_FOLD_THRESHOLD) return
+    loadingStage.value = 'memory' // 折叠真要跑了才亮阶段，没到阈值不打扰用户
 
     const overflowText = overflow
       .map(m => `[${m.role === 'assistant' ? 'AI' : '用户'}] ${m.content}`)
@@ -327,6 +334,7 @@ export const useAiStore = defineStore('ai', () => {
       }
       apiMessages.push({ role: 'user', content: userContent })
 
+      loadingStage.value = 'reply'
       const reply = await callAI({ provider: provider.value, apiKey: apiKey.value, messages: apiMessages })
 
       // 4. 成功落库：数据消息 + 用户消息 + 回复
@@ -365,6 +373,7 @@ export const useAiStore = defineStore('ai', () => {
       throw e
     } finally {
       isLoading.value = false
+      loadingStage.value = ''
     }
   }
 
@@ -420,6 +429,7 @@ export const useAiStore = defineStore('ai', () => {
     hasConversation,
     records,
     isLoading,
+    loadingStage,
     error,
     load,
     saveApiKey,

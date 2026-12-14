@@ -90,14 +90,16 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-/* 冻结块：标题 + 筛选条一起 sticky。不透明背景与全局 .page-header 一致，整块延伸到屏幕顶端 */
+/* 冻结块：标题 + 筛选条一起 sticky。玻璃底与全局 .page-header 同配方（v1.7.0 毛玻璃），
+   整块延伸到屏幕顶端；滚动内容从下方穿过被磨砂 */
 .head-sticky {
   position: sticky;
   top: 0;
   z-index: 40;
-  background-color: var(--bg-base);
-  background-image: radial-gradient(ellipse 80% 50% at 50% -20%, var(--bg-glow), transparent),
-    linear-gradient(180deg, var(--bg-base), var(--bg-deep));
+  background: var(--sticky-bg);
+  backdrop-filter: blur(var(--blur-lg));
+  -webkit-backdrop-filter: blur(var(--blur-lg));
+  border-bottom: 1px solid var(--border);
   margin-bottom: 10px;
 }
 /* 内层标题不再自己 sticky（冻结块整体已固定），背景交给容器；
@@ -124,16 +126,16 @@ onMounted(async () => {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  background: var(--accent);
+  background: var(--accent-gradient);
   color: var(--on-accent);
   border: none;
   border-radius: 24px;
   padding: 8px 14px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 4px 12px var(--accent-glow);
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
   min-height: 40px;
-  box-shadow: 0 4px 16px var(--accent-glow);
   transition: transform 0.1s;
 }
 .add-btn:active {
@@ -167,11 +169,11 @@ onMounted(async () => {
   min-height: 40px;
 }
 .filter-chip.active {
-  background: var(--accent);
+  background: var(--accent-gradient);
   color: var(--on-accent);
   border-color: transparent;
   font-weight: 600;
-  box-shadow: 0 4px 16px var(--accent-glow);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 4px 16px var(--accent-glow);
 }
 .exercise-grid {
   padding: 0 16px;

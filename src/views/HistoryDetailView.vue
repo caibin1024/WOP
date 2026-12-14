@@ -576,9 +576,10 @@ onMounted(async () => {
 }
 .edit-btn.save {
   border: none;
-  background: var(--accent);
+  background: var(--accent-gradient);
   color: var(--on-accent);
   font-weight: 600;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
 }
 .edit-btn:disabled {
   opacity: 0.5;
