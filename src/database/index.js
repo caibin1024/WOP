@@ -18,7 +18,7 @@ const isNative = Capacitor.isNativePlatform()
 // 建表 SQL
 // 注意：SCHEMA 按半角分号拆分执行，注释里不能出现半角分号
 const SCHEMA = `
--- 自定义动作（v1.3.0 启用）：内置 44 个动作在 seed.js 内存里，此表只存用户自增的动作
+-- 自定义动作（v1.3.0 启用）：内置 86 个动作在 seed.js 内存里，此表只存用户自增的动作
 CREATE TABLE IF NOT EXISTS exercises (
   id TEXT PRIMARY KEY,
   name TEXT NOT NULL,

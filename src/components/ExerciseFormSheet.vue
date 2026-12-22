@@ -105,7 +105,7 @@ const training = useTrainingStore()
 
 const form = reactive({
   name: props.exercise?.name || '',
-  category: props.exercise?.category || 'chest',
+  category: props.exercise?.category || 'chest-mid',
   isMachine: !!props.exercise?.isMachine,
   targetMuscle: props.exercise?.targetMuscle || '',
   instructions: props.exercise?.instructions || '',

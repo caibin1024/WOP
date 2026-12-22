@@ -1,5 +1,5 @@
 import { runInTransaction, withTransaction, genId, todayStr, query } from '../database'
-import { TIMED_EXERCISE_IDS, SEED_WORKOUT_PLAN, SEED_ID_SET, getDayTypeForDate, SCHEDULE_CYCLE, isValidScheduleCycle } from '../database/seed'
+import { TIMED_EXERCISE_IDS, SEED_WORKOUT_PLAN, SEED_ID_SET, SEED_EXERCISES, getDayTypeForDate, SCHEDULE_CYCLE, isValidScheduleCycle } from '../database/seed'
 
 const DAY_TYPES = ['push', 'pull', 'legs']
 
@@ -135,7 +135,7 @@ export async function importAllData(jsonText) {
       await runInTransaction(
         `INSERT INTO exercises (id, name, category, is_machine, target_muscle, instructions, video_url, image_asset_path, common_mistakes, tips, recommended_weight_kg, recommended_seconds, special)
          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-        [e.id, String(e.name), String(e.category || 'chest'), e.isMachine ? 1 : 0,
+        [e.id, String(e.name), String(e.category || 'chest-mid'), e.isMachine ? 1 : 0,
          e.targetMuscle || '', e.instructions || '', e.videoUrl || '', e.imageAssetPath || '',
          e.commonMistakes || '', e.tips || '', weight, special ? seconds : null, special]
       )
@@ -249,4 +249,129 @@ function inferDayType(session, exerciseIds, date, planIdsByDay, cycle) {
   if (best && bestScore > 0) return best
 
   return getDayTypeForDate(date, 1, cycle)
+}
+
+// 计划导入的数值兜底：非正整数/缺失一律用默认值（外部手编文件常见 null、0、字符串数字）
+function planNum(v, d) {
+  const n = Math.round(Number(v))
+  return Number.isFinite(n) && n >= 1 ? n : d
+}
+
+/**
+ * 解析计划导入文件（v1.9.0）——只校验不写库，供设置页在 confirm 里展示
+ * 「导入多少动作 / 周期是否重置 / 保存后今天变什么」再让用户拍板。
+ * 接受两种文件：计划专用导出（type='wop-plan'）与完整数据导出（带 workoutPlan 即可）。
+ * @returns {Promise<{fileCycle: string[]|null, cycleChanged: boolean, slots: Array, skipped: number}>}
+ *   slots: [{dayType, exerciseId, targetSets, targetRepsMin, targetRepsMax, restSeconds}]
+ *   skipped: 按 id 和名字都匹配不上本机动作库而丢弃的槽数（外部改写常出现）
+ */
+export async function parsePlanImport(jsonText) {
+  let data
+  try {
+    data = JSON.parse(jsonText)
+  } catch (e) {
+    throw new Error('文件不是有效的 JSON，请选择导出的 .json 文件')
+  }
+  if (!data || typeof data !== 'object') throw new Error('文件内容无法识别')
+  if (data.type !== 'wop-plan' && !Array.isArray(data.workoutPlan)) {
+    throw new Error('文件里没有计划数据（需为「导出计划」文件或完整数据导出文件）')
+  }
+
+  // 周期：文件没带 → null（保留本机周期）；带了但非法 → 直接报错，
+  // 不能静默忽略——用户手编周期写错时，静默按本机周期导入会以为改成功了
+  let fileCycle = null
+  if (data.scheduleCycle != null) {
+    if (!isValidScheduleCycle(data.scheduleCycle)) {
+      throw new Error('文件里的训练周期不合法：长度 2-14 天，只含推/拉/腿/休，且至少 1 个休日与 1 个训练日')
+    }
+    fileCycle = [...data.scheduleCycle]
+  }
+
+  // 本机动作索引：id 优先，名字兜底——外部工具/AI 改写后的文件常按名字换动作，
+  // 只认 id 会让这类文件全军覆没
+  const idByName = new Map()
+  const localIds = new Set()
+  for (const e of SEED_EXERCISES) {
+    localIds.add(e.id)
+    idByName.set(e.name, e.id)
+  }
+  for (const r of await query('SELECT id, name FROM exercises')) {
+    localIds.add(r.id)
+    idByName.set(r.name, r.id) // 自定义重名会后写覆盖先写，单用户场景可接受
+  }
+
+  const slots = []
+  let skipped = 0
+  for (const day of data.workoutPlan || []) {
+    if (!DAY_TYPES.includes(day?.dayType)) continue
+    for (const ex of day.exercises || []) {
+      if (!ex || typeof ex !== 'object') { skipped++; continue }
+      let id = typeof ex.exerciseId === 'string' && localIds.has(ex.exerciseId) ? ex.exerciseId : null
+      if (!id && typeof ex.name === 'string') id = idByName.get(ex.name) || null
+      if (!id) { skipped++; continue }
+      const targetRepsMin = planNum(ex.targetRepsMin, 10)
+      slots.push({
+        dayType: day.dayType,
+        exerciseId: id,
+        targetSets: planNum(ex.targetSets, 4),
+        targetRepsMin,
+        targetRepsMax: Math.max(targetRepsMin, planNum(ex.targetRepsMax, 12)),
+        restSeconds: planNum(ex.restSeconds, REST_BY_EXERCISE[id] ?? 90)
+      })
+    }
+  }
+  if (!slots.length) throw new Error('文件里的计划动作一个都没匹配上本机动作库，请检查文件内容')
+
+  // 本机当前周期 + 是否会触发重置（confirm 文案与 apply 共用同一判定，别两处各算一遍）
+  let currentCycle = SCHEDULE_CYCLE
+  try {
+    const rows = await query("SELECT value FROM app_meta WHERE key = 'schedule_cycle'")
+    if (rows.length) {
+      const parsed = JSON.parse(rows[0].value)
+      if (isValidScheduleCycle(parsed)) currentCycle = parsed
+    }
+  } catch (e) { /* 读不到按默认周期 */ }
+  const cycleChanged = !!fileCycle && JSON.stringify(fileCycle) !== JSON.stringify(currentCycle)
+
+  return { fileCycle, cycleChanged, slots, skipped }
+}
+
+/**
+ * 应用计划导入：周期三键（若变）+ 计划槽位整体替换，同一事务。
+ * 语义对齐 setScheduleCycle / importAllData——周期变了必须清顺延时间线与撤销栈，
+ * 否则旧 change point 挂在旧周期相位上会「时间旅行」；周期没变则保留顺延。
+ * 事务体内一律 runInTransaction（run 自带事务，嵌套会把外层一起回滚）。
+ * @param {Awaited<ReturnType<typeof parsePlanImport>>} parsed parsePlanImport 的返回值
+ */
+export async function applyPlanImport(parsed) {
+  const { fileCycle, cycleChanged, slots, skipped } = parsed
+  // sort_order 按文件数组顺序回写（导出端不带 sort_order，数组顺序即计划顺序）
+  const orderByDay = { push: 0, pull: 0, legs: 0 }
+  const counts = { plan: slots.length, cycleChanged: cycleChanged ? 1 : 0, skipped }
+
+  await withTransaction(async () => {
+    if (cycleChanged) {
+      await runInTransaction(
+        "INSERT INTO app_meta (key, value) VALUES ('schedule_cycle', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value",
+        [JSON.stringify(fileCycle)]
+      )
+      await runInTransaction(
+        "INSERT INTO app_meta (key, value) VALUES ('schedule_changes', '[]') ON CONFLICT(key) DO UPDATE SET value = '[]'",
+        []
+      )
+      await runInTransaction(
+        "INSERT INTO app_meta (key, value) VALUES ('schedule_changes_undo', '[]') ON CONFLICT(key) DO UPDATE SET value = '[]'",
+        []
+      )
+    }
+    await runInTransaction('DELETE FROM workout_day_exercises')
+    for (const s of slots) {
+      await runInTransaction(
+        `INSERT INTO workout_day_exercises (id, day_type, exercise_id, target_sets, target_reps_min, target_reps_max, rest_seconds, sort_order)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+        [genId(), s.dayType, s.exerciseId, s.targetSets, s.targetRepsMin, s.targetRepsMax, s.restSeconds, orderByDay[s.dayType]++]
+      )
+    }
+  })
+  return counts
 }

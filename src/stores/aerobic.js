@@ -73,6 +73,8 @@ export const useAerobicStore = defineStore('aerobic', () => {
     const sets = []
     const values = []
     if ('type' in fields) { sets.push('type = ?'); values.push(fields.type) }
+    // date 可改（v1.9.0 时间线编辑入口）：改日期后行会随 load() 移到新的日期卡
+    if ('date' in fields) { sets.push('date = ?'); values.push(fields.date) }
     if ('distanceM' in fields) { sets.push('distance_m = ?'); values.push(fields.distanceM) }
     if ('floors' in fields) { sets.push('floors = ?'); values.push(fields.floors) }
     if ('distanceKm' in fields) { sets.push('distance_km = ?'); values.push(fields.distanceKm) }

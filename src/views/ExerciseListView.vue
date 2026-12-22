@@ -54,7 +54,7 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 import { useTrainingStore } from '../stores/training'
-import { MUSCLE_GROUP_LABELS } from '../models'
+import { MUSCLE_GROUP_LABELS, CATEGORY_ORDER } from '../models'
 import AppIcon from '../components/AppIcon.vue'
 import ExerciseFormSheet from '../components/ExerciseFormSheet.vue'
 
@@ -62,16 +62,10 @@ const training = useTrainingStore()
 const activeCat = ref('all')
 const formOpen = ref(false)
 
+// 筛选条与选动作面板共用 CATEGORY_ORDER 单一来源（v1.9.0 细分后12类，横向滚动条承载）
 const categories = [
   { key: 'all', label: '全部' },
-  { key: 'shoulder', label: '肩' },
-  { key: 'chest', label: '胸' },
-  { key: 'back', label: '背' },
-  { key: 'biceps', label: '二头' },
-  { key: 'triceps', label: '三头' },
-  { key: 'legs', label: '腿' },
-  { key: 'core', label: '核心' },
-  { key: 'warmup', label: '热身' }
+  ...CATEGORY_ORDER.map(key => ({ key, label: MUSCLE_GROUP_LABELS[key] }))
 ]
 
 const exercises = computed(() => training.allExercises)

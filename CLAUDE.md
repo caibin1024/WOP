@@ -1,7 +1,7 @@
 # CLAUDE.md — WOP 健身 App 项目须知
 
 > 供 AI 助手（及新接手的人）快速上手。改代码前请先读完「已知坑与地雷」一节。
-> 最后更新：2026-12-02（v1.8.1：AI 咨询提速——记忆折叠降频（溢出 ≥ `MEMORY_FOLD_THRESHOLD`(6) 才折，原「>0 即折」导致窗口饱和后每次提问串行跑两次 AI）+ 等待文案分阶段（`loadingStage`：整理记忆/生成回复）；2026-11-18 v1.8.0：UI 视觉重设计——深色 surface 提亮至 0.15「暗底亮面」、浅色卡换白霜（hover/active 保持灰族）、新 token `--chip`/`--field`/`--accent-gradient`、小件去 backdrop-filter（blur 预算留给结构层）、全局 SVG 噪点、今日页教学行内化（密度翻倍、一屏 7 卡）、有氧页签分段控件、导航激活胶囊、橙按钮渐变+顶缘高光；2026-11-13 v1.7.0：全页毛玻璃材质——四级 blur 分级、body 三层光斑罩满全高、卡片凸出四件套（切边环/双切面/双层浮影/tint）、6 处 sheet 玻璃化、sticky 页头与底部导航真模糊；2026-11-11 v1.6.0：布局重构——六项底部导航 力量/有氧/训练分析/记录/动作库/个人、有氧记录并入记录页时间线、「AI 咨询」UI 更名「训练分析」（路由/表名不变）；2026-11-10 v1.5.0：AI 咨询连续对话（回复弹窗内追问，`thread` 列）；2026-10-15 v1.4.0：首次启动配置引导 + web 端 jeep-sqlite 持久化修复；2026-10-13 v1.3.0：自增动作库 + 可配置训练周期 + 训练日志补录；2026-09-30 含 v1.2.0 未发版修复：web 端 jeep-sqlite 初始化）
+> 最后更新：2026-12-22（v1.9.0：动作库 44→86（覆盖常见器械 + 体态矫正动作：死虫式/鸟狗式/靠墙收肋呼吸/靠墙天使等，纯 seed 数据零迁移）+ 分类细分 胸→上/中/下、肩→前/中/后束共 12 类（`CATEGORY_ORDER` 为筛选条与选动作面板的单一顺序源；旧库粗分类 chest/shoulder 由 `mapExerciseRow` 读侧归一，零迁移）+ 记录页有氧编辑入口（`AerobicEditSheet`，`updateLog` 补 date 字段）+ 计划导出/导入（`exportPlan` 轻量 `wop-plan` 文件；导入两段式 `parsePlanImport`→confirm 预览→`applyPlanImport` 同事务写周期三键+替换槽位，动作 **id 优先名字兜底**匹配、匹配不上跳过并报数，兼容从完整导出文件抽计划）；2026-12-02 v1.8.1：AI 咨询提速——记忆折叠降频（溢出 ≥ `MEMORY_FOLD_THRESHOLD`(6) 才折，原「>0 即折」导致窗口饱和后每次提问串行跑两次 AI）+ 等待文案分阶段（`loadingStage`：整理记忆/生成回复）；2026-11-18 v1.8.0：UI 视觉重设计——深色 surface 提亮至 0.15「暗底亮面」、浅色卡换白霜（hover/active 保持灰族）、新 token `--chip`/`--field`/`--accent-gradient`、小件去 backdrop-filter（blur 预算留给结构层）、全局 SVG 噪点、今日页教学行内化（密度翻倍、一屏 7 卡）、有氧页签分段控件、导航激活胶囊、橙按钮渐变+顶缘高光；2026-11-13 v1.7.0：全页毛玻璃材质——四级 blur 分级、body 三层光斑罩满全高、卡片凸出四件套（切边环/双切面/双层浮影/tint）、6 处 sheet 玻璃化、sticky 页头与底部导航真模糊；2026-11-11 v1.6.0：布局重构——六项底部导航 力量/有氧/训练分析/记录/动作库/个人、有氧记录并入记录页时间线、「AI 咨询」UI 更名「训练分析」（路由/表名不变）；2026-11-10 v1.5.0：AI 咨询连续对话（回复弹窗内追问，`thread` 列）；2026-10-15 v1.4.0：首次启动配置引导 + web 端 jeep-sqlite 持久化修复；2026-10-13 v1.3.0：自增动作库 + 可配置训练周期 + 训练日志补录；2026-09-30 含 v1.2.0 未发版修复：web 端 jeep-sqlite 初始化）
 
 ## 项目是什么
 
@@ -91,7 +91,7 @@ android/        Capacitor Android 工程（MainActivity.java 之外基本不用�
 
 | 表 | 用途 |
 |---|---|
-| `exercises` | **自定义动作表（v1.3.0 启用，曾是死表）**：内置 44 个动作仍在 `seed.js` 的 `SEED_EXERCISES` 内存里，此表只存用户自增的动作——**表里有 = 自定义，无标志位**。含 `recommended_weight_kg` / `recommended_seconds` / `special` 三列（SCHEMA + PRAGMA 缺列 ALTER 双路径）。加载入口唯一：`training.loadCustomExercises()` → `allExercises = [...SEED, ...rows]` |
+| `exercises` | **自定义动作表（v1.3.0 启用，曾是死表）**：内置 86 个动作（v1.9.0，原 44）仍在 `seed.js` 的 `SEED_EXERCISES` 内存里，此表只存用户自增的动作——**表里有 = 自定义，无标志位**。含 `recommended_weight_kg` / `recommended_seconds` / `special` 三列（SCHEMA + PRAGMA 缺列 ALTER 双路径）。加载入口唯一：`training.loadCustomExercises()` → `allExercises = [...SEED, ...rows]` |
 | `workout_day_exercises` | **计划动作配置（唯一数据源）**，设置页可换/增删/排序 |
 | `training_logs` | 训练记录，`reps` 列对计时动作（平板支撑等）存的是**秒数** |
 | `training_draft` | 今日页未点"完成"前的草稿，防闪退丢输入 |

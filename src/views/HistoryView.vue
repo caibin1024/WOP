@@ -55,12 +55,15 @@
             {{ s.name }} <b class="num">{{ s.count }}组</b>
           </span>
         </div>
-        <!-- 有氧行：行内删除 .stop，防误触整卡下钻 -->
+        <!-- 有氧行：行内编辑/删除都 .stop，防误触整卡下钻 -->
         <div v-for="l in (aerobicByDate[date] || [])" :key="l.id" class="aerobic-row">
           <span class="aerobic-type" :class="'type-' + l.type">{{ typeLabel(l.type) }}</span>
           <span class="aerobic-main num">{{ mainMetric(l) }}</span>
           <span class="aerobic-sub num">{{ l.durationMin }}分</span>
           <span v-if="l.afterStrength" class="aerobic-tag">力量后</span>
+          <button class="edit-btn" @click.stop="editingLog = l" aria-label="编辑">
+            <AppIcon name="pencil" :size="16" />
+          </button>
           <button class="del-btn" @click.stop="removeAerobic(l.id)" aria-label="删除">
             <AppIcon name="trash" :size="16" />
           </button>
@@ -72,6 +75,10 @@
       <AppIcon name="chart" :size="44" style="color: var(--text-tertiary)" />
       <div style="margin-top:12px">还没有训练或有氧记录，去开始第一次训练吧！</div>
     </div>
+
+    <!-- 有氧编辑面板：store 更新后自重载，时间线/累计卡/日历标记全部联动 -->
+    <AerobicEditSheet v-if="editingLog" :log="editingLog"
+                      @close="editingLog = null" @saved="editingLog = null" />
   </div>
 </template>
 
@@ -83,6 +90,7 @@ import { useAerobicStore } from '../stores/aerobic'
 import { SEED_WORKOUT_PLAN } from '../database/seed'
 import AppIcon from '../components/AppIcon.vue'
 import CalendarCard from '../components/CalendarCard.vue'
+import AerobicEditSheet from '../components/AerobicEditSheet.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -200,6 +208,10 @@ async function removeAerobic(id) {
     await aerobic.deleteLog(id)
   }
 }
+
+// 编辑中的有氧记录（null=关闭）。存对象引用：store 每次 load() 重建数组，
+// 但编辑期间不会触发 load，保存成功才重载并关面板，引用生命周期安全
+const editingLog = ref(null)
 
 onMounted(async () => {
   // 确保日历能读取 DB 中的计划偏移（避免先用默认值渲染后跳动）
@@ -360,8 +372,9 @@ onMounted(async () => {
   background: rgba(248, 113, 113, 0.15);
   color: var(--type-push);
 }
+/* 编辑/删除成组靠右：auto 边距在编辑钮上，删除钮跟在其后 */
+.edit-btn,
 .del-btn {
-  margin-left: auto;
   background: none;
   border: none;
   width: 36px;
@@ -373,6 +386,13 @@ onMounted(async () => {
   color: var(--text-tertiary);
   border-radius: var(--radius-sm);
   transition: color 0.2s, background 0.2s;
+}
+.edit-btn {
+  margin-left: auto;
+}
+.edit-btn:active {
+  color: var(--accent-strong);
+  background: var(--accent-dim);
 }
 .del-btn:active {
   color: var(--danger);

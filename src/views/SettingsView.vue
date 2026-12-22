@@ -214,23 +214,34 @@
         </button>
         <div v-show="openGroups.data" class="setting-body">
           <div class="settings-actions">
-            <button class="btn btn-primary" @click="doExport" :disabled="exporting">
+            <button class="btn btn-primary" @click="doExport" :disabled="exporting || importing">
               <AppIcon name="export" :size="18" />
               <span>{{ exporting ? '导出中...' : '导出全部数据(JSON)' }}</span>
             </button>
-            <button class="btn" @click="triggerImport" :disabled="importing">
+            <button class="btn" @click="triggerImport" :disabled="exporting || importing">
               <AppIcon name="exchange" :size="18" />
               <span>{{ importing ? '导入中...' : '导入数据(JSON)' }}</span>
+            </button>
+            <!-- 计划专用轻量导出/导入（v1.9.0）：只动周期与计划槽位，不碰训练记录 -->
+            <button class="btn" @click="doExportPlan" :disabled="exporting || importing">
+              <AppIcon name="export" :size="18" />
+              <span>{{ exporting ? '导出中...' : '导出计划(JSON)' }}</span>
+            </button>
+            <button class="btn" @click="triggerPlanImport" :disabled="exporting || importing">
+              <AppIcon name="exchange" :size="18" />
+              <span>{{ importing ? '导入中...' : '导入计划(JSON)' }}</span>
             </button>
             <button class="btn btn-danger" @click="confirmClear">
               <AppIcon name="trash" :size="18" />
               <span>清空全部数据</span>
             </button>
             <input ref="fileInput" type="file" accept=".json,application/json,text/json" style="display:none" @change="onFileChosen">
+            <input ref="planFileInput" type="file" accept=".json,application/json,text/json" style="display:none" @change="onPlanFileChosen">
           </div>
           <div class="settings-tip" v-if="exportResult">{{ exportResult }}</div>
           <p class="settings-note">
             导出 JSON 用于备份与迁移；导入会覆盖当前训练 / 身体 / 有氧数据并恢复自定义计划（不包含 AI Key 与服务商选择）。
+            「导出计划 / 导入计划」只含训练周期与三日计划动作，用于外部分析调整策略后回写，不碰训练记录。
           </p>
         </div>
       </div>
@@ -341,8 +352,8 @@ import { useProfileStore } from '../stores/profile'
 import { useBodyStore } from '../stores/body'
 import { useAiStore } from '../stores/ai'
 import { useThemeStore } from '../stores/theme'
-import { exportAllData } from '../services/exportData'
-import { importAllData } from '../services/importData'
+import { exportAllData, exportPlan } from '../services/exportData'
+import { importAllData, parsePlanImport, applyPlanImport } from '../services/importData'
 import { PLAN_LABELS, getCycleIndex } from '../database/seed'
 import { initDatabase, run, todayStr } from '../database'
 import AppIcon from '../components/AppIcon.vue'
@@ -376,6 +387,7 @@ const exporting = ref(false)
 const exportResult = ref('')
 const importing = ref(false)
 const fileInput = ref(null)
+const planFileInput = ref(null) // 计划导入专用（与全量导入分开：两种文件语义不同，别共用 input）
 const savingProfile = ref(false)
 const profileSaved = ref('')
 
@@ -704,6 +716,65 @@ function readFileAsText(file) {
     reader.onerror = () => reject(new Error('读取文件失败'))
     reader.readAsText(file, 'utf-8')
   })
+}
+
+async function doExportPlan() {
+  exporting.value = true
+  try {
+    const res = await exportPlan()
+    exportResult.value = `✅ ${res.filename} (${(res.size / 1024).toFixed(1)} KB)`
+  } catch (e) {
+    console.error(e)
+    exportResult.value = '导出失败：' + (e?.message || e)
+  } finally {
+    exporting.value = false
+  }
+}
+
+function triggerPlanImport() {
+  planFileInput.value?.click()
+}
+
+async function onPlanFileChosen(event) {
+  const file = event.target.files && event.target.files[0]
+  event.target.value = '' // 允许重复选择同一文件
+  if (!file) return
+  importing.value = true
+  try {
+    const text = await readFileAsText(file)
+    // 先解析不写库：确认框要拿真实槽数/周期变化/今日预览，parse 与 apply 共用同一份判定
+    const parsed = await parsePlanImport(text)
+    let msg = `将导入 ${parsed.slots.length} 个计划动作（跳过 ${parsed.skipped} 个本机没有的动作），替换当前训练计划。`
+    if (parsed.cycleChanged) {
+      // 周期变了必须重置顺延——文案必须把后果讲清楚（与周期编辑器同一约定）
+      const preview = training.previewTodayDayType(parsed.fileCycle)
+      msg += '\n\n文件的训练周期与本机不同，将重置顺延时间线与撤销记录'
+      msg += preview ? `，保存后今天将变为「${{ push: 'Push 推日', pull: 'Pull 拉日', legs: 'Legs 腿核日', rest: '休息日' }[preview] || preview}」` : ''
+      msg += '。'
+    }
+    msg += '\n确定继续吗？'
+    if (!confirm(msg)) return
+    const counts = await applyPlanImport(parsed)
+    // 刷新顺序与全量导入一致：loadScheduleOffset 最先（同时重载周期与顺延，refreshToday 依赖它），
+    // 再 loadPlan（按 allExercises join，本次没动动作表故无需 loadCustomExercises）
+    await training.loadScheduleOffset()
+    await training.loadPlan()
+    await training.refreshToday()
+    // 重置计划编辑/默认值缓存，重新同步到新计划
+    Object.keys(edits).forEach(k => delete edits[k])
+    Object.keys(defaults).forEach(k => delete defaults[k])
+    syncEdits()
+    syncDefaults()
+    const parts = [`计划 ${counts.plan} 个动作`]
+    if (counts.skipped) parts.push(`跳过 ${counts.skipped} 个`)
+    if (counts.cycleChanged) parts.push('训练周期已更新（顺延已重置）')
+    alert('✅ 计划导入成功：' + parts.join('、'))
+  } catch (e) {
+    console.error(e)
+    alert('计划导入失败：' + (e?.message || e))
+  } finally {
+    importing.value = false
+  }
 }
 
 async function confirmClear() {

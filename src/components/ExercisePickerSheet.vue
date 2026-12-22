@@ -37,7 +37,7 @@
 
 <script setup>
 import { computed } from 'vue'
-import { MUSCLE_GROUP_LABELS } from '../models'
+import { MUSCLE_GROUP_LABELS, CATEGORY_ORDER } from '../models'
 import AppIcon from './AppIcon.vue'
 
 const props = defineProps({
@@ -48,9 +48,7 @@ const props = defineProps({
 })
 defineEmits(['select', 'close'])
 
-// 按肌群分组（固定顺序：肩/胸/三头/背/二头/腿/核心/热身）
-const CATEGORY_ORDER = ['shoulder', 'chest', 'triceps', 'back', 'biceps', 'legs', 'core', 'warmup']
-
+// 按肌群分组：顺序与动作库筛选条共用 models 的 CATEGORY_ORDER（v1.9.0 单一来源，别再本地写死）
 const grouped = computed(() =>
   CATEGORY_ORDER
     .map(cat => ({

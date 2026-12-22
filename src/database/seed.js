@@ -10,7 +10,7 @@ export const SEED_EXERCISES = [
     id: 'dumbbell-shoulder-press',
     recommendedWeightKg: 6, // 单边（建议起始）
     name: '哑铃肩推（坐姿）',
-    category: 'shoulder',
+    category: 'shoulder-front',
     isMachine: false,
     targetMuscle: '三角肌前束、中束、三头',
     instructions: '1. 坐姿，背靠椅背，双脚踩实地面\n2. 双手各持哑铃举至肩两侧，掌心朝前，手肘约90度\n3. 呼气，将哑铃向上推起至手臂接近伸直（手肘微曲不锁死）\n4. 顶端稍作停顿，吸气缓慢下放回起始位置\n5. 全程核心收紧，腰部不要过度反弓',
@@ -21,7 +21,7 @@ export const SEED_EXERCISES = [
     id: 'machine-chest-press',
     recommendedWeightKg: 20, // 配重（建议起始）
     name: '坐姿器械推胸',
-    category: 'chest',
+    category: 'chest-mid',
     isMachine: true,
     targetMuscle: '胸大肌、三头、三角肌前束',
     instructions: '1. 调节座椅高度，手柄约在胸口高度\n2. 背靠垫板，双脚踩实，挺胸收肩胛\n3. 呼气，将手柄向前推出至手臂接近伸直\n4. 吸气，缓慢还原至胸肌有拉伸感，手肘略低于肩\n5. 全程胸肌持续发力，不要耸肩',
@@ -32,7 +32,7 @@ export const SEED_EXERCISES = [
     id: 'cable-lateral-raise',
     recommendedWeightKg: 5, // 配重（建议起始）
     name: '绳索侧平举',
-    category: 'shoulder',
+    category: 'shoulder-side',
     isMachine: true,
     targetMuscle: '三角肌中束',
     instructions: '1. 单手持绳索把手，身体微微向对侧倾斜，另一手扶固定物\n2. 手肘微曲固定，向身体侧上方抬起至与肩齐平\n3. 顶端稍作停顿，控制缓慢下放\n4. 用三角肌发力，不要靠惯性甩动\n5. 每组做完换边',
@@ -43,7 +43,7 @@ export const SEED_EXERCISES = [
     id: 'machine-fly',
     recommendedWeightKg: 15, // 配重（建议起始）
     name: '器械飞鸟（蝴蝶机）',
-    category: 'chest',
+    category: 'chest-mid',
     isMachine: true,
     targetMuscle: '胸大肌中缝',
     instructions: '1. 调整座椅，手肘约90度，掌心相对\n2. 挺胸收腹，胸肌发力带动手臂向前合拢\n3. 顶峰收缩1秒，感受胸部夹紧\n4. 缓慢张开还原，胸肌有拉伸感\n5. 全程手肘角度固定',
@@ -54,7 +54,7 @@ export const SEED_EXERCISES = [
     id: 'dumbbell-fly',
     recommendedWeightKg: 5, // 单边（建议起始，前期中束偏弱从轻起步）
     name: '哑铃飞鸟（仰卧）',
-    category: 'chest',
+    category: 'chest-mid',
     isMachine: false,
     targetMuscle: '胸大肌中缝',
     instructions: '1. 仰卧在平凳上，双脚踩实地面，双手各持哑铃举于胸部正上方\n2. 手肘微曲固定（约150度），掌心相对\n3. 吸气，控制哑铃沿弧线向身体两侧张开，感受胸部拉伸\n4. 呼气，用胸肌力量将哑铃沿弧线夹回胸前\n5. 全程手肘角度保持不变，不要做成推举',
@@ -122,7 +122,7 @@ export const SEED_EXERCISES = [
     id: 'face-pull',
     recommendedWeightKg: 8, // 配重（建议起始）
     name: '面拉',
-    category: 'shoulder',
+    category: 'shoulder-rear',
     isMachine: true,
     targetMuscle: '三角肌后束、肩袖肌群、斜方肌中下',
     instructions: '1. 绳索调至面部高度，双手各握绳索一端\n2. 后退一步，让绳索有张力\n3. 呼气，将绳索拉向眉心，双手向两侧分开成"W"形\n4. 顶峰收缩1秒，缓慢还原\n5. 肩胛骨向后收紧',
@@ -300,7 +300,7 @@ export const SEED_EXERCISES = [
     id: 'smith-shoulder-press',
     recommendedWeightKg: 15, // 配重（建议起始）
     name: '史密斯机肩推（坐姿）',
-    category: 'shoulder',
+    category: 'shoulder-front',
     isMachine: true,
     targetMuscle: '三角肌前束、中束、三头',
     instructions: '1. 将史密斯机靠背调至接近垂直（约80°），坐在凳上，双脚踩实\n2. 双手略宽于肩握杆，杠位于锁骨上方\n3. 呼气，向上推起杠铃至手臂接近伸直（手肘微曲不锁死）\n4. 顶端稍作停顿，吸气缓慢下放至杠略低于下巴\n5. 全程核心收紧，背部贴实靠垫',
@@ -311,7 +311,7 @@ export const SEED_EXERCISES = [
     id: 'machine-shoulder-press',
     recommendedWeightKg: 15, // 配重（建议起始）
     name: '坐姿器械肩推',
-    category: 'shoulder',
+    category: 'shoulder-front',
     isMachine: true,
     targetMuscle: '三角肌前束、中束、三头',
     instructions: '1. 调节座椅高度，把手约与肩同高\n2. 背部贴实靠垫，双手握把手，双脚踩实\n3. 呼气，向上推起至手臂接近伸直\n4. 吸气，缓慢下放至手肘略低于肩\n5. 全程挺胸收肩胛，不要耸肩',
@@ -322,7 +322,7 @@ export const SEED_EXERCISES = [
     id: 'barbell-overhead-press',
     recommendedWeightKg: 15, // 配重（建议起始）
     name: '杠铃站姿肩推',
-    category: 'shoulder',
+    category: 'shoulder-front',
     isMachine: false,
     targetMuscle: '三角肌前束、中束、三头',
     instructions: '1. 站姿，双脚与肩同宽，杠铃置于锁骨前\n2. 双手略宽于肩握杆，收紧核心与臀部\n3. 呼气，垂直向上推起杠铃过头至手臂伸直\n4. 吸气，缓慢下放回锁骨前，保持躯干稳定\n5. 全程不要过度后仰，腰部保持中立',
@@ -333,7 +333,7 @@ export const SEED_EXERCISES = [
     id: 'smith-bench-press',
     recommendedWeightKg: 25, // 配重（建议起始）
     name: '史密斯机卧推',
-    category: 'chest',
+    category: 'chest-mid',
     isMachine: true,
     targetMuscle: '胸大肌、三头、三角肌前束',
     instructions: '1. 平躺于卧推凳，双眼位于杠的正下方\n2. 双手略宽于肩握杆，双脚踩实地面\n3. 呼气，向上推起杠铃至手臂伸直\n4. 吸气，缓慢下放至杠轻触胸口\n5. 全程肩胛骨后收下沉，臀部不离凳',
@@ -344,7 +344,7 @@ export const SEED_EXERCISES = [
     id: 'barbell-bench-press',
     recommendedWeightKg: 25, // 配重（建议起始）
     name: '杠铃平板卧推',
-    category: 'chest',
+    category: 'chest-mid',
     isMachine: false,
     targetMuscle: '胸大肌、三头、三角肌前束',
     instructions: '1. 平躺，双眼在杠正下方，双手略宽于肩握杆\n2. 肩胛骨后收下压，双脚踩实\n3. 出杠后呼气，推起至手臂伸直\n4. 吸气，控制下放至杠轻触下胸位置\n5. 全程手腕中立，臀部不离凳',
@@ -441,7 +441,7 @@ export const SEED_EXERCISES = [
   {
     id: 'dumbbell-lateral-raise',
     name: '哑铃侧平举',
-    category: 'shoulder',
+    category: 'shoulder-side',
     isMachine: false,
     recommendedWeightKg: 6,
     targetMuscle: '三角肌中束',
@@ -477,7 +477,7 @@ export const SEED_EXERCISES = [
     id: 'machine-chest-fly',
     recommendedWeightKg: 12, // 配重（建议起始）
     name: '器械夹胸（侧平举机）',
-    category: 'chest',
+    category: 'chest-mid',
     isMachine: true,
     targetMuscle: '胸大肌中缝',
     instructions: '1. 调整座椅，双臂张开与肩同高，手握把手，手肘微曲固定\n2. 挺胸收腹，肩胛骨下沉，核心收紧\n3. 呼气，胸肌发力将双臂由两侧向身前合拢\n4. 顶峰收缩1秒，想象两个肘尖要在胸前碰在一起\n5. 吸气，控制缓慢张开还原至胸肌有拉伸感，全程手肘角度不变',
@@ -488,12 +488,479 @@ export const SEED_EXERCISES = [
     id: 'machine-lateral-raise',
     recommendedWeightKg: 8, // 配重（建议起始）
     name: '器械侧平举（侧平举机）',
-    category: 'shoulder',
+    category: 'shoulder-side',
     isMachine: true,
     targetMuscle: '三角肌中束',
     instructions: '1. 坐正，调整座椅让双臂自然贴住两侧臂垫，手肘约90度\n2. 肩胛下沉，核心收紧，目视前方\n3. 呼气，三角肌发力将双臂向两侧抬至与肩同高\n4. 顶峰稍作停顿1秒\n5. 吸气，控制缓慢下放，配重片不完全落底（保持张力）',
     commonMistakes: '1. 耸肩，斜方肌代偿\n2. 抬得过高超过肩线\n3. 用惯性甩起，下放失控\n4. 身体晃动借力、手肘角度乱变',
     tips: '器械轨迹固定，是中束最孤立的练法之一。慢起慢放比大重量重要；和哑铃侧平举、绳索侧平举互补，可以轮换着用'
+  },
+
+  // ============ 扩充：自由重量与固定器械（v1.9.0 动作库扩充，覆盖常见但未收录的器材）============
+  // ---- 胸 ----
+  {
+    id: 'incline-barbell-bench-press',
+    recommendedWeightKg: 15, // 杆+片总重（建议起始）
+    name: '上斜杠铃卧推',
+    category: 'chest-upper',
+    isMachine: false,
+    targetMuscle: '上胸、三角肌前束、三头',
+    instructions: '1. 调凳至约30-45度上斜，躺下后双眼在杠正下方\n2. 双手略宽于肩握杠，肩胛骨后收下沉，双脚踩实\n3. 呼气，将杠推起至手臂接近伸直\n4. 吸气，控制下放至上胸锁骨附近，手肘约45度\n5. 全程臀部不离凳，下背保持自然弧度',
+    commonMistakes: '1. 斜凳角度过陡（>45度），变成肩推\n2. 杯落点太低到肚子方向\n3. 手肘过度外展呈T型\n4. 臀部离凳借力',
+    tips: '上斜重点补上胸厚度，让胸型更饱满。重量比平板卧推轻10-20%是正常的，落点在锁骨下方、手肘45度是关键'
+  },
+  {
+    id: 'incline-dumbbell-press',
+    recommendedWeightKg: 10, // 单边（建议起始）
+    name: '上斜哑铃卧推',
+    category: 'chest-upper',
+    isMachine: false,
+    targetMuscle: '上胸、三角肌前束、三头',
+    instructions: '1. 上斜凳约30-45度，双手各持哑铃举于上胸两侧\n2. 肩胛骨收紧贴凳，手肘略低于肩线\n3. 呼气，向上推起至手臂接近伸直，哑铃在顶部不相撞\n4. 吸气，控制下放至胸口有拉伸感\n5. 全程手腕中立，核心收紧',
+    commonMistakes: '1. 角度太陡变成肩推\n2. 下放过深、肩关节过度拉伸\n3. 两铃在顶部用力相撞\n4. 腰部反弓借力',
+    tips: '比杠铃更能孤立上胸，左右力量差会被迫纠正。肩不适时用中立握（掌心相对）推'
+  },
+  {
+    id: 'cable-crossover',
+    recommendedWeightKg: 10, // 每侧配重（建议起始）
+    name: '绳索夹胸（龙门架）',
+    category: 'chest-lower',
+    isMachine: true,
+    targetMuscle: '胸大肌下缘、胸大肌中缝',
+    instructions: '1. 双滑轮调至高于肩，双手握把手，身体前倾一步站稳\n2. 手肘微曲固定，挺胸收肩胛\n3. 呼气，双臂像抱大树一样向身前合拢\n4. 顶峰收缩1秒，想象两个胸肌夹紧\n5. 吸气，控制还原至胸口有拉伸感，不要回弹',
+    commonMistakes: '1. 手臂完全伸直靠肩硬拉\n2. 用惯性甩动\n3. 含胸驼背\n4. 重量过大导致动作变形、耸肩',
+    tips: '绳索全程恒定阻力，是刻画胸中缝的最佳动作之一。和器械飞鸟互补：龙门架角度自由、拉伸更充分，重量宁轻勿重'
+  },
+  {
+    id: 'parallel-bar-dip',
+    name: '双杠臂屈伸',
+    category: 'chest-lower',
+    isMachine: false,
+    targetMuscle: '胸下沿、三头、三角肌前束',
+    instructions: '1. 双手撑住双杠，手臂伸直撑起身体，身体略前倾\n2. 呼气，弯曲手肘缓慢下降，至大臂约与地面平行\n3. 感受胸下沿拉伸，停顿1秒\n4. 吸气，推起回起始位，手肘接近伸直不锁死\n5. 全程肩胛下沉，不要耸肩',
+    commonMistakes: '1. 下放过深，肩关节压力大\n2. 身体完全垂直变成纯三头动作\n3. 耸肩、肩胛失控\n4. 用爆发力弹起，离心失控',
+    tips: '身体越前倾越练胸、越垂直越练三头。肩有伤先用辅助双杠机或器械臂屈伸替代；能做8次标准自重再考虑负重'
+  },
+
+  // ---- 肩 ----
+  {
+    id: 'arnold-press',
+    recommendedWeightKg: 8, // 单边（建议起始）
+    name: '阿诺德推举',
+    category: 'shoulder-front',
+    isMachine: false,
+    targetMuscle: '三角肌前束、中束、三头',
+    instructions: '1. 坐姿，双手持哑铃举于胸前，掌心朝向自己\n2. 呼气，向上推举的同时外旋手腕\n3. 推至顶部时掌心朝前，手臂接近伸直\n4. 吸气，下放时内旋还原回掌心朝己\n5. 全程核心收紧，动作连贯不停顿',
+    commonMistakes: '1. 旋转和推起脱节，变成两段动作\n2. 重量过大导致轨迹晃动\n3. 腰部反弓\n4. 下放过快失控',
+    tips: '比普通肩推多了一段外旋，对三角肌前中束刺激更全面。重量要比常规肩推轻，先空手或极轻哑铃找轨迹'
+  },
+  {
+    id: 'machine-rear-delt-fly',
+    recommendedWeightKg: 15, // 配重（建议起始）
+    name: '器械反向飞鸟（蝴蝶机反向）',
+    category: 'shoulder-rear',
+    isMachine: true,
+    targetMuscle: '三角肌后束、斜方肌中下、菱形肌',
+    instructions: '1. 反向坐在蝴蝶机上，胸口贴垫，双手握把手（掌心相对）\n2. 手肘微曲固定，肩胛下沉\n3. 呼气，双臂向两侧展开至与肩齐平\n4. 顶峰收缩1秒，感受后束夹紧\n5. 吸气，控制还原，配重片不完全落底',
+    commonMistakes: '1. 用惯性甩起、身体前后晃\n2. 手肘弯曲过多变成划船\n3. 耸肩\n4. 重量过大动作变形',
+    tips: '后束是肩部体态的关键（圆肩驼背的解药），和面拉互补，拉类训练日收尾做3-4组。轻重量、慢控制比大重量有效得多'
+  },
+  {
+    id: 'barbell-upright-row',
+    recommendedWeightKg: 12, // 杆+片总重（建议起始）
+    name: '杠铃直立划船',
+    category: 'shoulder-side',
+    isMachine: false,
+    targetMuscle: '三角肌中束、斜方肌上部',
+    instructions: '1. 站姿，双手与肩同宽正握杠铃垂于体前\n2. 核心收紧，肩胛下沉\n3. 呼气，肘部引导将杠沿身体向上提至胸口高度\n4. 顶端停顿1秒，手肘始终高于手腕\n5. 吸气，控制下放回起始位',
+    commonMistakes: '1. 提得过高（超过胸口）导致肩峰撞击\n2. 用手臂硬拉而非肘部引导\n3. 耸肩、身体晃动借力\n4. 手腕弯曲受压',
+    tips: '练中束和上斜方的经典动作，但肩关节活动度差的人容易撞肩——提到胸口即停，肩不适就换成侧平举或器械侧平举'
+  },
+  {
+    id: 'wall-angel',
+    name: '靠墙天使',
+    category: 'shoulder-rear',
+    isMachine: false,
+    targetMuscle: '斜方肌中下、菱形肌、肩袖（体态矫正）',
+    instructions: '1. 背靠墙站立，后脑勺、上背、臀部贴墙，腰部与墙一掌距离\n2. 双臂侧平举贴墙，手肘90度，手背贴墙\n3. 呼气，双臂沿墙面向上滑动至伸直（尽量不离开墙）\n4. 吸气，控制沿墙滑回起始位\n5. 重复8-12次，全程保持贴墙',
+    commonMistakes: '1. 腰部完全贴死或过度拱起\n2. 手臂/手肘离开墙面\n3. 耸肩\n4. 幅度不够只动一小段',
+    tips: '经典的圆肩驼背矫正动作，练前热身或久坐后都能做。贴不住墙说明胸椎和肩活动度受限，幅度小一点没关系，坚持几周会改善'
+  },
+
+  // ---- 背 ----
+  {
+    id: 'pull-up',
+    name: '引体向上（自重）',
+    category: 'back',
+    isMachine: false,
+    targetMuscle: '背阔肌、大圆肌、二头',
+    instructions: '1. 双手宽握单杠，握距略宽于肩，身体自然悬垂\n2. 肩胛先下沉收紧，核心绷紧，双腿可交叉\n3. 呼气，用背的力量将身体拉起，下巴过杠\n4. 顶峰收缩1秒，感受背阔肌夹紧\n5. 吸气，控制下放至手臂接近伸直，不要自由落体',
+    commonMistakes: '1. 用二头猛拉、背没参与\n2. 身体前后摆动借力（kip）\n3. 半程只拉一半\n4. 下放失控自由落体',
+    tips: '拉不起来先做辅助机引体或弹力带辅助，目标是标准自重8次。握距越宽越练背阔宽度，肩不适改对握'
+  },
+  {
+    id: 'straight-arm-pulldown',
+    recommendedWeightKg: 15, // 配重（建议起始）
+    name: '直臂下压',
+    category: 'back',
+    isMachine: true,
+    targetMuscle: '背阔肌、大圆肌、三头长头',
+    instructions: '1. 面对高位滑轮，双手与肩同宽正握横杆，手臂伸直\n2. 屈髋略俯身，肩胛下沉，核心收紧\n3. 呼气，保持手臂伸直将杆沿弧线压至大腿前\n4. 顶峰收缩1秒，想象把肘插进后裤袋\n5. 吸气，控制回放至略高于肩，不要回弹',
+    commonMistakes: '1. 手肘弯曲变成下压（练到三头）\n2. 用身体后仰借力\n3. 回放过快、配重片砸落\n4. 耸肩',
+    tips: '这是找到"背阔肌发力感"的最佳孤立动作，练背前用它热身激活，之后划船/下拉时背的参与度明显变高'
+  },
+  {
+    id: 't-bar-row',
+    recommendedWeightKg: 20, // 杠片总重（建议起始）
+    name: 'T杠划船',
+    category: 'back',
+    isMachine: true,
+    targetMuscle: '背阔肌、斜方肌中下、菱形肌、竖脊肌',
+    instructions: '1. 站在T杠机上，屈髋俯身约45度，胸口朝下握住把手\n2. 背部平直，核心绷紧，手臂自然下垂\n3. 呼气，将把手拉向腹部，肩胛骨后收夹紧\n4. 顶峰收缩1秒\n5. 吸气，控制下放至背部有拉伸感，不要弯腰',
+    commonMistakes: '1. 弯腰弓背（下背风险）\n2. 身体上下晃动借力\n3. 耸肩\n4. 拉得太高到胸口',
+    tips: '比杠铃划船更稳、能上更大重量，胸贴垫的版本对下背更友好。核心绷紧、背部平直是安全底线'
+  },
+  {
+    id: 'chest-supported-row',
+    recommendedWeightKg: 25, // 配重（建议起始）
+    name: '器械胸托划船',
+    category: 'back',
+    isMachine: true,
+    targetMuscle: '背阔肌、斜方肌中下、菱形肌',
+    instructions: '1. 坐入划船机，胸口贴住胸垫，双手对握把手\n2. 肩胛自然前送，背部平直\n3. 呼气，将把手拉向腹部，肩胛骨后收夹紧\n4. 顶峰收缩1秒，想象肩胛间夹一支笔\n5. 吸气，控制还原至背部有拉伸感',
+    commonMistakes: '1. 胸口离开胸垫后仰借力\n2. 耸肩\n3. 拉太高到胸口\n4. 还原时完全放松失去张力',
+    tips: '胸垫支撑让下背零压力，是背部堆重量最安全的划船。和坐姿绳索划船互补，一个稳一个活动度大'
+  },
+  {
+    id: 'dumbbell-pullover',
+    recommendedWeightKg: 8, // 单边（建议起始）
+    name: '哑铃仰卧上拉',
+    category: 'back',
+    isMachine: false,
+    targetMuscle: '背阔肌、胸廓、大圆肌',
+    instructions: '1. 横躺在平凳上，上背和肩贴凳，双手托住哑铃一端举于胸口上方\n2. 微屈手肘固定角度，核心收紧\n3. 吸气，沿弧线将哑铃向头后方下放，感受背阔和胸廓拉伸\n4. 拉伸到极限停1秒（不要强行下压）\n5. 呼气，用背的力量拉回胸口上方',
+    commonMistakes: '1. 手肘角度乱变变成臂屈伸\n2. 下放过深导致肩不适\n3. 腰部过度反弓\n4. 重量过大动作失控',
+    tips: '扩胸廓的经典动作，对呼吸和胸椎活动度也有帮助。轻重量找"腋下两侧被拉开"的感觉，比上重量重要'
+  },
+  {
+    id: 'hyperextension',
+    name: '山羊挺身（罗马椅）',
+    category: 'back',
+    isMachine: true,
+    targetMuscle: '竖脊肌、臀大肌、腘绳肌',
+    instructions: '1. 调整罗马椅高度至髋部贴垫、双脚固定\n2. 双手交叉抱胸或置于头后，躯干自然下垂\n3. 呼气，用下背和臀的力量将躯干抬起至与腿成一直线\n4. 顶端停1秒，不要过度后仰\n5. 吸气，控制下放至有拉伸感，不要弯腰下坠',
+    commonMistakes: '1. 抬得过高过度后仰（腰椎挤压）\n2. 用惯性甩起\n3. 弯腰下坠失控\n4. 髋部位置调错导致动作幅度受限',
+    tips: '强化下背和臀链，对久坐腰酸有帮助。到与腿成一直线即停，不必追求大幅后仰；进阶可抱杠片'
+  },
+
+  // ---- 二头 ----
+  {
+    id: 'hammer-curl',
+    recommendedWeightKg: 8, // 单边（建议起始）
+    name: '锤式弯举',
+    category: 'biceps',
+    isMachine: false,
+    targetMuscle: '肱肌、肱桡肌、肱二头肌',
+    instructions: '1. 站姿，双手对握哑铃垂于体侧（掌心相对）\n2. 大臂贴紧体侧，肘部固定\n3. 呼气，弯举至小臂接近垂直\n4. 顶峰收缩1秒\n5. 吸气，控制下放至手臂接近伸直',
+    commonMistakes: '1. 大臂前后摆动借力\n2. 身体后仰\n3. 下放不完全\n4. 用爆发力甩起',
+    tips: '对握让肱肌和肱桡肌参与更多，手臂显粗的关键。手腕不适的人做这个比普通弯举舒服'
+  },
+  {
+    id: 'preacher-curl',
+    recommendedWeightKg: 10, // 单边/杆重（建议起始）
+    name: '牧师凳弯举',
+    category: 'biceps',
+    isMachine: false,
+    targetMuscle: '肱二头肌（长头、肌峰）',
+    instructions: '1. 坐在牧师凳上，胸口和腋下贴住斜板，双手与肩同宽握杆\n2. 大臂完全贴实斜板，手肘不要翘起\n3. 呼气，弯举至前臂接近垂直\n4. 顶峰收缩1秒\n5. 吸气，控制下放至手臂接近伸直（斜板托着没有借力空间）',
+    commonMistakes: '1. 大臂离开斜板借力\n2. 下放太快失控（这个动作离心风险高）\n3. 重量过大导致手肘过伸\n4. 肩膀前伸离开板面',
+    tips: '斜板锁死了借力空间，是孤立二头的王牌。重量要比站姿弯举轻很多，下放一定要慢——二头肌峰靠离心练出来'
+  },
+  {
+    id: 'incline-dumbbell-curl',
+    recommendedWeightKg: 6, // 单边（建议起始）
+    name: '上斜哑铃弯举',
+    category: 'biceps',
+    isMachine: false,
+    targetMuscle: '肱二头肌长头',
+    instructions: '1. 上斜凳约45-60度，背靠凳坐好，双手持哑铃自然下垂\n2. 大臂垂直地面，掌心朝前\n3. 呼气，弯举至小臂接近垂直\n4. 顶峰收缩1秒\n5. 吸气，控制下放至完全伸直，感受长头拉伸',
+    commonMistakes: '1. 大臂前移借力\n2. 身体离开靠垫\n3. 下放不完全\n4. 重量过大导致动作变形',
+    tips: '手臂自然下垂让长头处于最长拉伸位，是练"肌峰"最好的弯举之一。轻重量、底部停顿是诀窍'
+  },
+
+  // ---- 三头 ----
+  {
+    id: 'skull-crusher',
+    recommendedWeightKg: 10, // 杆重（建议起始）
+    name: '仰卧杠铃臂屈伸（碎颅者）',
+    category: 'triceps',
+    isMachine: false,
+    targetMuscle: '肱三头肌（长头为主）',
+    instructions: '1. 仰卧平凳，双手略窄于肩握杆（曲杆更护腕），举于胸口上方\n2. 大臂固定在略朝头后的角度，手肘朝上\n3. 吸气，弯曲手肘将杆下放至额头/头顶上方\n4. 呼气，三头发力伸直手臂回起始位\n5. 全程大臂角度不变',
+    commonMistakes: '1. 大臂前后摆动借力\n2. 手肘向外张开\n3. 下放过低砸到额头\n4. 重量过大手肘代偿',
+    tips: '练三头体积的王牌，大臂朝头后一点能拉长长头、刺激更深。手肘不适改绳索过顶屈伸'
+  },
+  {
+    id: 'close-grip-bench-press',
+    recommendedWeightKg: 20, // 杆+片总重（建议起始）
+    name: '窄距卧推',
+    category: 'triceps',
+    isMachine: false,
+    targetMuscle: '肱三头肌、胸下沿、三角肌前束',
+    instructions: '1. 仰卧平凳，双手与肩同宽或略窄握杠\n2. 肩胛骨后收下沉，双脚踩实\n3. 呼气，将杠推起至手臂接近伸直\n4. 吸气，控制下放至胸口下沿（手肘贴近体侧）\n5. 全程手肘不要过度外展',
+    commonMistakes: '1. 握距过窄导致手腕过度折\n2. 手肘外展变成普通卧推\n3. 下放位置太靠上到锁骨\n4. 重量过大手肘疼痛',
+    tips: '三头力量的复合动作，能上重量、适合和卧推同日做辅助。手腕不适用曲杆；手肘全程贴身是与普通卧推的核心区别'
+  },
+  {
+    id: 'dip-machine',
+    recommendedWeightKg: 20, // 配重（建议起始）
+    name: '坐姿器械臂屈伸',
+    category: 'triceps',
+    isMachine: true,
+    targetMuscle: '肱三头肌',
+    instructions: '1. 坐入臂屈伸机，背部贴靠垫，双手与肩同宽握把手\n2. 肩胛下沉，上臂贴紧体侧\n3. 呼气，将把手向下压至手臂接近伸直\n4. 顶峰收缩1秒\n5. 吸气，控制还原至手肘约90度',
+    commonMistakes: '1. 耸肩、肩胛失控\n2. 身体前倾用体重压\n3. 手肘向外张开\n4. 还原太高肩部受压',
+    tips: '比绳索下压更稳、能堆更大重量，适合三头收尾冲大重量。和绳索下压（练细节）搭配，一个主量一个主泵感'
+  },
+
+  // ---- 腿 ----
+  {
+    id: 'barbell-squat',
+    recommendedWeightKg: 30, // 杆+片总重（建议起始）
+    name: '杠铃深蹲',
+    category: 'legs',
+    isMachine: false,
+    targetMuscle: '股四头肌、臀大肌、核心',
+    instructions: '1. 杠置于斜方肌上（高杠位），双手握杠，双脚与肩同宽略外展\n2. 解锁出杠，后退两步站定，核心绷紧\n3. 吸气，屈髋屈膝下蹲至大腿与地面平行或略低\n4. 呼气，脚跟蹬地站起，膝盖与脚尖方向一致\n5. 全程背部平直，膝盖不内扣',
+    commonMistakes: '1. 膝盖内扣\n2. 脚跟离地、重心前移\n3. 弯腰弓背（下背危险）\n4. 下蹲时髋部先塌（屁股眨眼）',
+    tips: '下肢动作之王，务必先空杆打磨姿势再加重。有安全架就用安全架；腰不适或动作不稳先用史密斯机/哈克深蹲过渡'
+  },
+  {
+    id: 'romanian-deadlift',
+    recommendedWeightKg: 30, // 杆+片总重（建议起始）
+    name: '罗马尼亚硬拉',
+    category: 'legs',
+    isMachine: false,
+    targetMuscle: '腘绳肌、臀大肌、竖脊肌',
+    instructions: '1. 站姿，双手与肩同宽正握杠铃垂于体前\n2. 微屈膝锁定角度，肩胛收紧\n3. 吸气，屈髋将臀部向后送，杠沿大腿下滑至膝盖下方\n4. 感受腘绳肌拉伸，呼气，臀部向前推站直\n5. 全程背部平直，杠贴近身体',
+    commonMistakes: '1. 弯腰弓背（最大风险点）\n2. 屈膝过多变成普通硬拉\n3. 杠远离身体、腰部压力大\n4. 用腰起身而不是臀部前推',
+    tips: '练臀腿后侧链的王牌。核心是"髋铰链"——屁股往后推而不是往下坐；柔韧性不够下到小腿即可，背部平直永远优先于幅度'
+  },
+  {
+    id: 'conventional-deadlift',
+    recommendedWeightKg: 40, // 杆+片总重（建议起始）
+    name: '杠铃硬拉',
+    category: 'legs',
+    isMachine: false,
+    targetMuscle: '臀大肌、腘绳肌、竖脊肌、背阔肌、斜方肌',
+    instructions: '1. 杠铃在脚中段上方，双脚与髋同宽，屈髋下蹲握杠（略宽于肩）\n2. 背部平直、 chest up，肩在杠正上方，核心绷紧\n3. 呼气，脚跟蹬地，髋和肩同时上升，杠贴腿拉起\n4. 站直后臀部收紧，不要过度后仰\n5. 吸气，屈髋控制下放回地面，背部全程平直',
+    commonMistakes: '1. 弯腰弓背起杠\n2. 先抬臀后抬肩（变成直腿硬拉）\n3. 杠远离身体、腰部代偿\n4. 锁定时过度后仰挤压腰椎',
+    tips: '全身力量之王，但技术门槛高——先用罗马尼亚硬拉和山羊挺身打基础，或空杆/轻杆练髋铰链。有人保护或轻重量起步，腰有任何不适立即停'
+  },
+  {
+    id: 'bulgarian-split-squat',
+    recommendedWeightKg: 8, // 双手持总重（建议起始）
+    name: '保加利亚分腿蹲',
+    category: 'legs',
+    isMachine: false,
+    targetMuscle: '股四头肌、臀大肌、髋稳定肌群',
+    instructions: '1. 背对平凳站立，一脚脚背搭在凳面上，前脚距凳约一步\n2. 双手持哑铃垂于体侧，躯干略前倾、核心收紧\n3. 吸气，垂直下蹲至前腿大腿与地面平行\n4. 呼气，前脚跟蹬地站起\n5. 全程膝盖对准脚尖，后腿只做平衡',
+    commonMistakes: '1. 前膝内扣\n2. 站距太近膝盖压力大\n3. 后脚搭凳位置太近导致前膝过冲\n4. 躯干完全直立重心不稳',
+    tips: '单腿训练王牌，纠正左右腿力量差，对臀的刺激比双腿深蹲还深。先徒手找平衡再加哑铃，这个动作"轻重量就很累"'
+  },
+  {
+    id: 'walking-lunge',
+    recommendedWeightKg: 8, // 双手持总重（建议起始）
+    name: '弓箭步走',
+    category: 'legs',
+    isMachine: false,
+    targetMuscle: '股四头肌、臀大肌、髋稳定肌群',
+    instructions: '1. 站姿，双手持哑铃垂于体侧（或徒手）\n2. 向前迈一大步，前脚掌先着地过渡到全脚掌\n3. 吸气，垂直下蹲至前后膝都约90度，后膝接近地面\n4. 呼气，前脚跟发力蹬起，后脚向前迈出下一步\n5. 全程躯干直立，核心收紧',
+    commonMistakes: '1. 步幅太小、前膝超过脚尖太多\n2. 身体左右摇晃\n3. 后膝砸地\n4. 弯腰驼背',
+    tips: '动态单腿动作，练腿的同时练协调和心肺。场地不够可以原地交替弓步；下蹲时想象"垂直往下坐"而不是"往前冲"'
+  },
+  {
+    id: 'glute-bridge',
+    name: '臀桥（自重）',
+    category: 'legs',
+    isMachine: false,
+    targetMuscle: '臀大肌、腘绳肌（体态矫正）',
+    instructions: '1. 仰卧屈膝，双脚与髋同宽踩实，双臂放体侧\n2. 核心收紧，肋骨下沉不要挺起\n3. 呼气，臀部发力将髋顶起至肩-髋-膝成一直线\n4. 顶端用力夹紧臀部停1-2秒\n5. 吸气，控制下放但臀不完全放松',
+    commonMistakes: '1. 用腰顶起（肋骨外翻、腰酸）\n2. 顶得过高腰椎过伸\n3. 脚跟太远变成腘绳肌主导\n4. 顶端没有夹紧臀部',
+    tips: '久坐族必练：激活沉睡的臀部、改善骨盆前倾。顶峰夹紧2秒比次数重要；能轻松做15次后进阶杠铃臀推'
+  },
+  {
+    id: 'hip-thrust',
+    recommendedWeightKg: 30, // 杆+片总重（建议起始）
+    name: '杠铃臀推',
+    category: 'legs',
+    isMachine: false,
+    targetMuscle: '臀大肌',
+    instructions: '1. 上背靠在平凳边缘，杠铃置于髋部（垫杠铃垫护髋）\n2. 双脚与肩同宽踩实，下巴微收\n3. 呼气，臀部发力将杠顶起至躯干与大腿成一直线\n4. 顶端全力夹紧臀部停1-2秒\n5. 吸气，控制下放至臀接近地面（不完全放松）',
+    commonMistakes: '1. 用腰顶起、肋骨外翻\n2. 脚距太宽或太远\n3. 顶端过度挺腰后仰\n4. 下放太快失控',
+    tips: '臀部堆重量的最佳动作（比深蹲更孤立臀）。凳高以肩胛下角靠凳为准；和臀桥互补——臀桥激活、臀推上量'
+  },
+  {
+    id: 'glute-kickback-machine',
+    recommendedWeightKg: 15, // 配重（建议起始）
+    name: '器械后踢腿（臀部训练机）',
+    category: 'legs',
+    isMachine: true,
+    targetMuscle: '臀大肌',
+    instructions: '1. 面对器械站立，胸口贴垫，双手握把手\n2. 单腿脚跟抵住踢腿挡板，支撑腿微屈\n3. 呼气，用臀部力量将腿向后上方踢出\n4. 顶端夹紧臀部停1秒\n5. 吸气，控制还原，膝盖不触底保持张力',
+    commonMistakes: '1. 腰部反弓借力\n2. 踢得过高导致骨盆翻转\n3. 用腿后甩惯性\n4. 躯干离开胸垫',
+    tips: '器械轨迹固定，是练臀最安全的孤立动作之一。"腰不动、只动髋"是核心要领，重量轻一点、顶端停顿长一点'
+  },
+  {
+    id: 'hip-abductor-machine',
+    recommendedWeightKg: 20, // 配重（建议起始）
+    name: '坐姿髋外展机（大腿外展）',
+    category: 'legs',
+    isMachine: true,
+    targetMuscle: '臀中肌、阔筋膜张肌',
+    instructions: '1. 坐入外展机，背部贴靠垫，双腿内侧贴住挡板\n2. 核心收紧，双手握把手\n3. 呼气，双腿向两侧推开至略超髋宽\n4. 顶端停1秒，感受臀侧收紧\n5. 吸气，控制合拢，配重片不完全落底',
+    commonMistakes: '1. 身体前倾借力\n2. 合拢时完全放松失去张力\n3. 重量过大靠身体晃动推\n4. 只用腿不用臀侧发力',
+    tips: '练臀中肌（臀部侧面），对膝盖稳定和"臀凹陷"改善有帮助。深蹲后做3-4组收尾，轻重量多次数效果好'
+  },
+  {
+    id: 'hip-adductor-machine',
+    recommendedWeightKg: 20, // 配重（建议起始）
+    name: '坐姿髋内收机（大腿内收）',
+    category: 'legs',
+    isMachine: true,
+    targetMuscle: '大腿内收肌群',
+    instructions: '1. 坐入内收机，双腿外侧贴住挡板，背部贴靠垫\n2. 核心收紧，上身稳定\n3. 呼气，双腿向内夹拢至靠拢\n4. 顶端停1秒，感受大腿内侧收紧\n5. 吸气，控制打开，配重片不完全落底',
+    commonMistakes: '1. 用惯性快速开合\n2. 身体前后晃\n3. 重量过大动作变形\n4. 打开过大拉伤内侧',
+    tips: '内收肌群常被忽略，但对骨盆稳定很重要。和外展机配对做（内:外≈2:3 或 1:1），膝内侧不适的人更该练'
+  },
+  {
+    id: 'standing-calf-raise',
+    recommendedWeightKg: 20, // 配重（建议起始）
+    name: '站姿提踵（提踵机）',
+    category: 'legs',
+    isMachine: true,
+    targetMuscle: '腓肠肌、比目鱼肌',
+    instructions: '1. 站上提踵机，肩顶软垫，前脚掌踩踏板、脚跟悬空\n2. 膝盖伸直（不锁死），核心收紧\n3. 呼气，用前脚掌将脚跟尽可能踮高\n4. 顶端停1秒，充分收缩小腿\n5. 吸气，控制下放到脚跟低于踏板，感受小腿拉伸',
+    commonMistakes: '1. 屈膝借力变成比目鱼肌主导\n2. 只做半程、踮不高\n3. 下放太快没有拉伸\n4. 脚掌位置太靠里或太靠外',
+    tips: '小腿是"次数肌"，全程幅度+顶端停顿比大重量重要。每组12-15次，下放拉伸到底；没提踵机可站台阶上做'
+  },
+  {
+    id: 'step-up',
+    name: '登阶训练（跳箱/平凳）',
+    category: 'legs',
+    isMachine: false,
+    targetMuscle: '股四头肌、臀大肌',
+    instructions: '1. 面对高度约膝盖下方的跳箱/平凳站立\n2. 单脚全脚掌踩上箱面，躯干略前倾\n3. 呼气，踩箱腿发力将身体蹬起站上箱\n4. 站稳后控制下放回地面（不要直接跳下）\n5. 一侧完成指定次数再换腿',
+    commonMistakes: '1. 蹬地腿借力猛跳上去\n2. 箱子太高导致膝盖过度前冲\n3. 下落失控砸地\n4. 躯干后仰重心不稳',
+    tips: '功能性很强的单腿动作，练臀腿还练平衡。箱高以踩上去大腿约平行地面为准；手持哑铃可加负重'
+  },
+
+  // ---- 核心 / 体态矫正 ----
+  {
+    id: 'dead-bug',
+    name: '死虫式',
+    category: 'core',
+    isMachine: false,
+    targetMuscle: '腹横肌、核心稳定（体态矫正）',
+    instructions: '1. 仰卧，双臂垂直上举，双腿屈膝90度抬起（大腿垂直地面）\n2. 下背贴紧地面（腰与床面之间没有空隙）\n3. 呼气，缓慢伸出对侧手臂和腿（右手+左腿），接近地面但不触地\n4. 吸气，收回换另一侧，全程下背始终贴地\n5. 左右交替8-12次为一组',
+    commonMistakes: '1. 下背拱起离开地面（腰酸的直接原因）\n2. 动作太快靠惯性\n3. 手腿下放过低导致腰代偿\n4. 憋气，没有配合呼吸',
+    tips: '核心稳定的黄金动作，对腰背不适和骨盆前倾都友好。"下背贴地"是唯一标准——贴不住就把手脚伸小一点，宁可幅度小也不要腰离地'
+  },
+  {
+    id: 'bird-dog',
+    name: '鸟狗式',
+    category: 'core',
+    isMachine: false,
+    targetMuscle: '核心稳定、臀大肌、竖脊肌（体态矫正）',
+    instructions: '1. 四点跪姿，手在肩正下方、膝在髋正下方，背部平直\n2. 核心收紧，骨盆保持中立（不塌腰不撅臀）\n3. 呼气，同时伸出对侧手臂和腿（左手+右腿）至与躯干成一直线\n4. 顶端停1-2秒，保持骨盆不晃\n5. 吸气，收回换对侧，左右交替8-12次',
+    commonMistakes: '1. 塌腰或撅臀\n2. 伸出时身体向一侧翻转\n3. 抬得过高导致腰反弓\n4. 动作太快失去控制',
+    tips: '和死虫式一仰一跪，同为脊柱稳定的经典康复动作。重点是"稳"不是"高"——手脚抬到与躯干平齐即可，能端水不洒才算做到位'
+  },
+  {
+    id: 'side-plank',
+    recommendedSeconds: 30, // 计时动作（建议起始秒数，单侧）
+    special: 'seconds', // 计时标记：reps 列存秒数
+    name: '侧平板支撑',
+    category: 'core',
+    isMachine: false,
+    targetMuscle: '腹斜肌、腰方肌、臀中肌',
+    instructions: '1. 侧卧，肘在肩正下方，双腿伸直叠放\n2. 呼气，将髋部顶起，身体从头到脚成一条直线\n3. 保持自然呼吸，坚持目标时间\n4. 换另一侧重复相同时间\n5. 腰部下沉就立即结束本组',
+    commonMistakes: '1. 髋部下沉或撅臀\n2. 身体前后倾倒\n3. 耸肩、颈部紧张\n4. 憋气硬撑',
+    tips: '补上平板支撑练不到的侧向稳定，对腰两侧线条和骨盆稳定有帮助。左右各30秒起步，动作变形就停——质量比时长重要'
+  },
+  {
+    id: 'ab-wheel-rollback',
+    name: '健腹轮（腹肌轮）',
+    category: 'core',
+    isMachine: false,
+    targetMuscle: '腹直肌、腹横肌、背阔肌',
+    instructions: '1. 双膝跪地，双手与肩同宽握轮，核心预先收紧\n2. 呼气，轮子向前滚出，髋部跟随伸展\n3. 滚至躯干接近伸直、腹部有强烈收紧感即停\n4. 呼气收腹，将轮子拉回膝盖上方\n5. 全程下背不塌陷',
+    commonMistakes: '1. 下背塌陷（腰痛根源）\n2. 只滚手臂不用核心\n3. 幅度贪多导致失控\n4. 回拉时先抬臀借力',
+    tips: '核心抗伸展的高阶动作。新手先从"只滚小半程"开始，下背能贴住不塌再逐步加大幅度；塌腰立刻停，这个动作腰伤风险高'
+  },
+  {
+    id: 'cable-woodchop',
+    recommendedWeightKg: 10, // 配重（建议起始）
+    name: '绳索伐木（高位斜砍）',
+    category: 'core',
+    isMachine: true,
+    targetMuscle: '腹斜肌、核心抗旋（体态矫正）',
+    instructions: '1. 滑轮调至高位，双手握把手站在侧方，手臂伸直\n2. 双脚与肩同宽，核心收紧，骨盆朝前\n3. 呼气，用腹斜肌带动手臂从高处斜向砍到对侧髋前\n4. 控制回放，躯干和骨盆不要跟着转\n5. 一侧完成次数再换边',
+    commonMistakes: '1. 靠转身甩动而不是腹斜肌发力\n2. 手臂弯曲变成拉的动作\n3. 骨盆跟着旋转\n4. 重量过大动作失控',
+    tips: '旋转发力是日常和运动的基础模式。重量轻一点、砍到顶点收紧腹斜肌停1秒，比大重量猛甩有效得多'
+  },
+  {
+    id: 'pallof-press',
+    recommendedWeightKg: 10, // 配重（建议起始）
+    name: '绳索抗旋平推（Pallof 推举）',
+    category: 'core',
+    isMachine: true,
+    targetMuscle: '核心抗旋稳定、腹斜肌（体态矫正）',
+    instructions: '1. 侧对滑轮，滑轮调至胸口高度，双手握把手于胸前\n2. 双脚与肩同宽，核心和臀部收紧，身体站直\n3. 呼气，双手沿直线向前推出至手臂伸直\n4. 停1-2秒，抵抗绳索把身体拉转的力\n5. 吸气，控制收回胸前，再重复',
+    commonMistakes: '1. 身体被绳索拉转（核心没收紧）\n2. 耸肩、身体前倾\n3. 推出时骨盆偏移\n4. 重量过大无法保持中立',
+    tips: '抗旋是核心最容易被忽略的功能，对脊柱保护极重要。这个动作"纹丝不动"就是成功——重量以推出去身体不晃为准'
+  },
+  {
+    id: 'wall-rib-close',
+    name: '靠墙收肋呼吸（肋骨外翻矫正）',
+    category: 'core',
+    isMachine: false,
+    targetMuscle: '腹横肌、肋骨下沉控制（体态矫正）',
+    instructions: '1. 背靠墙站立，后脑勺、上背、臀部贴墙，双脚离墙约一脚距离\n2. 双手食指放在下肋两侧，肩膀放松下沉\n3. 用鼻子吸气，感觉肋骨向两侧扩张（手能感到肋骨推开）\n4. 缓慢用嘴呼气，把肋骨向下向内收（下肋贴向骨盆方向），最后保持收肋状态2-3秒再吸气\n5. 重复8-10次呼吸为一组，每天2-3组',
+    commonMistakes: '1. 呼气时耸肩、肋骨反而挺起\n2. 收肋时弯腰驼背（只动脊柱不动肋骨）\n3. 憋气做，没有配合呼吸节奏\n4. 腰完全贴死墙（应保留自然腰弧，一掌距离）',
+    tips: '改善肋骨外翻的核心是"呼气末端把肋骨沉下来"的控制能力，不是蛮力。站立位做熟练后，可进阶到仰卧屈膝位（90-90呼吸）感受更强；久坐含胸人群也适合'
+  },
+
+  // ============ 扩充：热身与体态活动度（v1.9.0）============
+  {
+    id: 'cat-cow',
+    name: '猫牛伸展',
+    category: 'warmup',
+    isMachine: false,
+    targetMuscle: '脊柱活动度、核心（体态矫正）',
+    instructions: '1. 四点跪姿，手在肩正下方、膝在髋正下方\n2. 吸气，塌腰抬头，胸口向前推（牛式）\n3. 呼气，拱背低头，下巴找胸口，肩胛推开（猫式）\n4. 缓慢交替，配合呼吸节奏\n5. 重复8-12次',
+    commonMistakes: '1. 动作太快变成甩背\n2. 只动腰不动胸椎\n3. 手臂或大腿位置不稳\n4. 憋气',
+    tips: '最经典的脊柱热身，练前做两组把整条脊柱活动开；久坐后做也能立刻缓解腰背僵硬'
+  },
+  {
+    id: 'open-book-rotation',
+    name: '开书式胸椎旋转',
+    category: 'warmup',
+    isMachine: false,
+    targetMuscle: '胸椎旋转、肩胸活动度（体态矫正）',
+    instructions: '1. 侧卧屈膝约90度，双手前伸叠放，头枕在下侧手臂上\n2. 上侧手放在胸前地面，核心微收\n3. 呼气，上侧手沿弧线向身后打开，眼睛跟着手走\n4. 转到胸椎有拉伸感的极限停1秒\n5. 吸气还原，一侧8-10次后换边',
+    commonMistakes: '1. 只转肩不转胸椎（腰在转）\n2. 屈膝抬起离开地面\n3. 转太快靠惯性\n4. 呼吸配合错乱',
+    tips: '胸椎僵是圆肩驼背和肩伤的常见根源。练前做一组，肩推/卧推的活动度会明显变好；幅度以膝盖不离地为准'
+  },
+  {
+    id: 'chin-tuck',
+    name: '收下巴（头前伸矫正）',
+    category: 'warmup',
+    isMachine: false,
+    targetMuscle: '深层颈屈肌、上颈段（体态矫正）',
+    instructions: '1. 站姿或坐姿，目视前方，肩膀放松下沉\n2. 保持脸朝正前，将下巴水平向后收（做"双下巴"动作）\n3. 感觉后颈被拉长，停3-5秒\n4. 缓慢放松回原位\n5. 重复10-15次为一组',
+    commonMistakes: '1. 低头（变成点头而不是水平后收）\n2. 耸肩借力\n3. 收得太用力导致不适\n4. 动作太快没有停顿',
+    tips: '头前伸（乌龟颈）的矫正王牌，久坐办公后随时能做。关键是"水平平移"而非低头；每天多组，几周后侧面体态会改善'
   }
 ]
 
@@ -508,6 +975,11 @@ export const TIMED_EXERCISE_IDS = new Set(
 // 内置动作 id 集合：导入时防碰撞（文件里的自定义动作不得顶替内置 id）+ store 层"内置不可改删"防御共用
 export const SEED_ID_SET = new Set(SEED_EXERCISES.map(e => e.id))
 
+// 旧库/旧导出文件的粗分类（v1.9.0 细分前只有 chest/shoulder）→ 读侧归一到新细分。
+// 不做数据迁移（迁移铁律：别动用户数据），加载与导出共用本映射，写出去的自然也是新值；
+// 兜底语义 chest→中胸、shoulder→肩前束，细分不准的自定义动作可在编辑面板里改
+const LEGACY_CATEGORY_MAP = { chest: 'chest-mid', shoulder: 'shoulder-front' }
+
 /**
  * exercises 表行 → 内存动作对象。
  * store 加载与导出走同一映射，snake→camel 只在这里发生一次，避免两处字段漂移。
@@ -516,7 +988,7 @@ export function mapExerciseRow(r) {
   return {
     id: r.id,
     name: r.name,
-    category: r.category,
+    category: LEGACY_CATEGORY_MAP[r.category] || r.category,
     isMachine: !!r.is_machine,
     targetMuscle: r.target_muscle || '',
     instructions: r.instructions || '',
