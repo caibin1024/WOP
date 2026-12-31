@@ -1,7 +1,7 @@
 import { runInTransaction, withTransaction, genId, todayStr, query } from '../database'
-import { TIMED_EXERCISE_IDS, SEED_WORKOUT_PLAN, SEED_ID_SET, SEED_EXERCISES, getDayTypeForDate, SCHEDULE_CYCLE, isValidScheduleCycle } from '../database/seed'
+import { TIMED_EXERCISE_IDS, SEED_WORKOUT_PLAN, SEED_ID_SET, SEED_EXERCISES, getDayTypeForDate, getCycleIndex, SCHEDULE_CYCLE, isValidScheduleCycle } from '../database/seed'
 
-const DAY_TYPES = ['push', 'pull', 'legs']
+const DAY_TYPES = ['push', 'pull', 'legs', 'shoulder']
 
 // 预置计划的 exerciseId -> restSeconds（导入 workout_day_exercises 补 rest_seconds 用）
 const REST_BY_EXERCISE = {}
@@ -31,7 +31,9 @@ export async function importAllData(jsonText) {
   if (!hasAny) throw new Error('文件中没有可导入的训练数据')
 
   // 导出计划里的动作 → 日型映射，用于推断训练记录的 day_type
-  const planIdsByDay = { push: new Set(), pull: new Set(), legs: new Set() }
+  // 每个日型都要有桶：inferDayType 按 DAY_TYPES 遍历直读 planIdsByDay[dt]，
+  // 缺桶会 TypeError；肩日计划行也靠这里参与日型推断
+  const planIdsByDay = { push: new Set(), pull: new Set(), legs: new Set(), shoulder: new Set() }
   for (const day of data.workoutPlan || []) {
     if (!planIdsByDay[day.dayType]) continue
     for (const ex of day.exercises || []) {
@@ -122,6 +124,10 @@ export async function importAllData(jsonText) {
       )
       counts.cycleChanged = 1
     }
+    // 排期纪元无条件作废：era 的冻结分界绑定的是「本机旧历史」，全量恢复换了历史就必须扔，
+    // 否则旧 frozenUntil/effectiveFrom 套在新日志上会解析出错乱日型。
+    // 与 baseline/changes 本就不导出同一哲学：全量恢复后按文件周期全局生效（不保生效分界）
+    await runInTransaction("DELETE FROM app_meta WHERE key = 'schedule_era'", [])
 
     // 1.5 自定义动作 → exercises（必须先于计划写回：loadPlan 靠 allExercises join，缺动作会丢槽位）
     for (const e of acceptedCustom) {
@@ -343,26 +349,94 @@ export async function parsePlanImport(jsonText) {
  * 事务体内一律 runInTransaction（run 自带事务，嵌套会把外层一起回滚）。
  * @param {Awaited<ReturnType<typeof parsePlanImport>>} parsed parsePlanImport 的返回值
  */
-export async function applyPlanImport(parsed) {
+/** app_meta upsert（只在事务体内用 runInTransaction 调——run 自带事务，嵌套会回滚外层） */
+async function upsertMeta(key, value) {
+  await runInTransaction(
+    'INSERT INTO app_meta (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value',
+    [key, value]
+  )
+}
+
+/** 'YYYY-MM-DD' 减一天（本地时间构造，避开 new Date('YYYY-MM-DD') 的时区坑） */
+function dayBefore(dateStr) {
+  const [y, m, d] = dateStr.split('-').map(Number)
+  const dt = new Date(y, m - 1, d - 1)
+  return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`
+}
+
+/**
+ * 应用计划导入。
+ * @param {Awaited<ReturnType<typeof parsePlanImport>>} parsed parsePlanImport 的返回值
+ * @param {string|null} effectiveDate 生效日期（YYYY-MM-DD）。带它 = 生效日期路径：
+ *   写排期纪元（冻结过去 / 间隔置休）+ 换周期 + 基线锚到「E = 新周期第 1 天」+ 清 live 时间线，同一事务。
+ *   不带 = 旧路径（仅当文件周期与本机不同时才动周期三键）。
+ */
+export async function applyPlanImport(parsed, effectiveDate = null) {
   const { fileCycle, cycleChanged, slots, skipped } = parsed
   // sort_order 按文件数组顺序回写（导出端不带 sort_order，数组顺序即计划顺序）
-  const orderByDay = { push: 0, pull: 0, legs: 0 }
-  const counts = { plan: slots.length, cycleChanged: cycleChanged ? 1 : 0, skipped }
+  const orderByDay = { push: 0, pull: 0, legs: 0, shoulder: 0 }
+  const useEra = !!(effectiveDate && fileCycle) // UI 保证带日期时文件必有周期
+  const counts = { plan: slots.length, cycleChanged: (useEra || cycleChanged) ? 1 : 0, skipped }
+
+  // —— 纪元快照（事务外读，纯读）：把「导入前的排期」整体搬进去 ——
+  let eraJson = null
+  let newBaseline = null
+  if (useEra) {
+    let prevCycle = SCHEDULE_CYCLE
+    try {
+      const r = await query("SELECT value FROM app_meta WHERE key = 'schedule_cycle'", [])
+      if (r.length) {
+        const p = JSON.parse(r[0].value)
+        if (isValidScheduleCycle(p)) prevCycle = p
+      }
+    } catch (e) { /* 读不到按默认周期 */ }
+    let prevOffset = 1
+    try {
+      const r = await query("SELECT value FROM app_meta WHERE key = 'schedule_offset_days'", [])
+      if (r.length) {
+        const n = Number(r[0].value)
+        if (Number.isFinite(n)) prevOffset = n
+      }
+    } catch (e) { /* 读不到按默认基线 */ }
+    let prevChanges = []
+    try {
+      const r = await query("SELECT value FROM app_meta WHERE key = 'schedule_changes'", [])
+      if (r.length) {
+        const arr = JSON.parse(r[0].value)
+        if (Array.isArray(arr)) {
+          // 规整成 effectiveOffsetFor 认的形状（有效字段 + 按日期有序，与 parseChanges 同口径）
+          prevChanges = arr
+            .filter(c => c && typeof c.date === 'string' && Number.isFinite(Number(c.offset)))
+            .map(c => ({ date: c.date, offset: Number(c.offset) }))
+            .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0))
+        }
+      }
+    } catch (e) { /* 无时间线按空 */ }
+    // L = 最后一天有训练记录；没有记录则冻结到 E-1（过去全部维持导入前解释，无间隔段）
+    const rec = await query('SELECT MAX(date) AS d FROM training_logs WHERE done = 1', [])
+    const lastRec = rec[0]?.d || null
+    eraJson = JSON.stringify({
+      prevCycle,
+      prevOffset,
+      prevChanges,
+      frozenUntil: lastRec || dayBefore(effectiveDate),
+      effectiveFrom: effectiveDate
+    })
+    // E 锚定：让 (diff(E) - baseline) % n = 0 → 生效日恰好是新周期第 1 天（推日）
+    newBaseline = getCycleIndex(effectiveDate, 0, fileCycle)
+  }
 
   await withTransaction(async () => {
-    if (cycleChanged) {
-      await runInTransaction(
-        "INSERT INTO app_meta (key, value) VALUES ('schedule_cycle', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value",
-        [JSON.stringify(fileCycle)]
-      )
-      await runInTransaction(
-        "INSERT INTO app_meta (key, value) VALUES ('schedule_changes', '[]') ON CONFLICT(key) DO UPDATE SET value = '[]'",
-        []
-      )
-      await runInTransaction(
-        "INSERT INTO app_meta (key, value) VALUES ('schedule_changes_undo', '[]') ON CONFLICT(key) DO UPDATE SET value = '[]'",
-        []
-      )
+    if (useEra) {
+      await upsertMeta('schedule_era', eraJson)
+      await upsertMeta('schedule_cycle', JSON.stringify(fileCycle))
+      await upsertMeta('schedule_offset_days', String(newBaseline))
+      await upsertMeta('schedule_changes', '[]')
+      await upsertMeta('schedule_changes_undo', '[]')
+    } else if (cycleChanged) {
+      await upsertMeta('schedule_cycle', JSON.stringify(fileCycle))
+      await upsertMeta('schedule_changes', '[]')
+      await upsertMeta('schedule_changes_undo', '[]')
     }
     await runInTransaction('DELETE FROM workout_day_exercises')
     for (const s of slots) {

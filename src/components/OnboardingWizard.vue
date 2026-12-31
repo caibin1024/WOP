@@ -243,10 +243,11 @@ async function nextFromStep1() {
 const PRESETS = [
   { key: 'p3r1', title: '练三休一（默认）', desc: '推 → 拉 → 腿 → 休，经典 PPL 节奏', cycle: ['push', 'pull', 'legs', 'rest'] },
   { key: 'p1r1', title: '练一休一', desc: '每次训练后休一天，恢复更充分（6 天轮完 PPL）', cycle: ['push', 'rest', 'pull', 'rest', 'legs', 'rest'] },
-  { key: 'p3r2', title: '练三休二', desc: '练三天连休两天，恢复优先', cycle: ['push', 'pull', 'legs', 'rest', 'rest'] }
+  { key: 'p3r2', title: '练三休二', desc: '练三天连休两天，恢复优先', cycle: ['push', 'pull', 'legs', 'rest', 'rest'] },
+  { key: 'p4s1', title: '练四休一（肩部强化）', desc: '推 → 拉 → 腿 → 肩 → 休，肩部专项日', cycle: ['push', 'pull', 'legs', 'shoulder', 'rest'] }
 ]
-const CYCLE_SHORT = { push: 'Push', pull: 'Pull', legs: 'Legs', rest: 'Rest' }
-const TODAY_LABELS = { push: 'Push 推日', pull: 'Pull 拉日', legs: 'Legs 腿核日', rest: '休息日(有氧)' }
+const CYCLE_SHORT = { push: 'Push', pull: 'Pull', legs: 'Legs', shoulder: 'Shoulder', rest: 'Rest' }
+const TODAY_LABELS = { push: 'Push 推日', pull: 'Pull 拉日', legs: 'Legs 腿核日', shoulder: 'Shoulder 肩日', rest: '休息日(有氧)' }
 
 // null = 自定义（当前周期未命中任何预设）
 const selectedPreset = ref(null)
@@ -305,11 +306,12 @@ async function nextFromStep2() {
   step.value = 3
 }
 
-// 步骤③：三日 tab（日型与周期槽位解耦——周期里没排到的日期，计划配了也不生效）
+// 步骤③：各训练日 tab（日型与周期槽位解耦——周期里没排到的日期，计划配了也不生效）
 const DAY_TABS = [
   { key: 'push', label: 'Push 推日' },
   { key: 'pull', label: 'Pull 拉日' },
-  { key: 'legs', label: 'Legs 腿核日' }
+  { key: 'legs', label: 'Legs 腿核日' },
+  { key: 'shoulder', label: 'Shoulder 肩日' }
 ]
 const dayTab = ref('push')
 const currentDayLabel = computed(() => DAY_TABS.find(t => t.key === dayTab.value)?.label || '')

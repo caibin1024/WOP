@@ -112,8 +112,8 @@ export async function exportAllData() {
     : null
 
   // 自定义计划：读 workout_day_exercises 表（反映设置页的换/增删/排序），标签静态
-  const DAY_ORDER = ['push', 'pull', 'legs']
-  const planByDay = { push: [], pull: [], legs: [] }
+  const DAY_ORDER = ['push', 'pull', 'legs', 'shoulder']
+  const planByDay = { push: [], pull: [], legs: [], shoulder: [] }
   for (const r of planRows) {
     if (!planByDay[r.day_type]) continue
     planByDay[r.day_type].push({
@@ -212,8 +212,8 @@ export async function exportPlan() {
     exById.set(e.id, e)
   }
 
-  const DAY_ORDER = ['push', 'pull', 'legs']
-  const planByDay = { push: [], pull: [], legs: [] }
+  const DAY_ORDER = ['push', 'pull', 'legs', 'shoulder']
+  const planByDay = { push: [], pull: [], legs: [], shoulder: [] }
   for (const r of planRows) {
     if (!planByDay[r.day_type]) continue
     const e = exById.get(r.exercise_id)
@@ -235,7 +235,7 @@ export async function exportPlan() {
   }))
 
   // 周期的人类可读串（推 → 拉 → 腿 → 休），外部分析直接看，不必猜 push/pull 语义
-  const CYCLE_TXT = { push: '推', pull: '拉', legs: '腿', rest: '休' }
+  const CYCLE_TXT = { push: '推', pull: '拉', legs: '腿', shoulder: '肩', rest: '休' }
   const planData = {
     type: 'wop-plan',
     planVersion: 1,

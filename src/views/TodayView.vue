@@ -41,8 +41,14 @@
 
       <!-- 未完成：训练计划 -->
       <template v-else>
+        <!-- 训练日但没配计划动作（如旧库切到含肩日的周期）：防整页只剩头部空白 -->
+        <div v-if="!training.todayExercises.length" class="empty-state">
+          <AppIcon name="book" :size="44" style="color: var(--text-tertiary)" />
+          <div style="margin-top:12px">该日还没有配置计划动作</div>
+          <router-link to="/settings" class="btn" style="margin-top:16px; text-decoration:none">去设置页配置</router-link>
+        </div>
         <!-- 动作列表 -->
-        <div class="exercise-list">
+        <div v-else class="exercise-list">
           <div v-for="(wde, idx) in training.todayExercises" :key="wde.exerciseId" class="card exercise-card"
                :class="{ 'is-warmup': wde.exercise.category === 'warmup' }">
             <!-- 动作头（教学入口收进 meta 行——原全宽按钮每卡占一行，26 个动作的页面腰斩一半） -->

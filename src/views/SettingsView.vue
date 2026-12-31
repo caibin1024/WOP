@@ -241,7 +241,7 @@
           <div class="settings-tip" v-if="exportResult">{{ exportResult }}</div>
           <p class="settings-note">
             导出 JSON 用于备份与迁移；导入会覆盖当前训练 / 身体 / 有氧数据并恢复自定义计划（不包含 AI Key 与服务商选择）。
-            「导出计划 / 导入计划」只含训练周期与三日计划动作，用于外部分析调整策略后回写，不碰训练记录。
+            「导出计划 / 导入计划」只含训练周期与各训练日计划动作，用于外部分析调整策略后回写，不碰训练记录。
           </p>
         </div>
       </div>
@@ -335,6 +335,11 @@
     <!-- 训练周期编辑面板（自带 BackLayer 接管返回键） -->
     <CycleEditorSheet v-if="cycleEditorOpen" @close="cycleEditorOpen = false" />
 
+    <!-- 计划导入生效日期确认面板（文件带周期时弹出） -->
+    <PlanImportSheet v-if="planImportOpen && planImportParsed" :parsed="planImportParsed"
+                     :last-record-date="planImportLastRec"
+                     @close="planImportOpen = false" @confirm="onPlanImportConfirm" />
+
     <!-- 重看配置引导（自挂全屏浮层，不动 App.vue 的首启状态机） -->
     <OnboardingWizard v-if="reenterOpen" mode="reenter"
                       @finish="reenterOpen = false; syncEdits(); syncDefaults()" />
@@ -355,10 +360,11 @@ import { useThemeStore } from '../stores/theme'
 import { exportAllData, exportPlan } from '../services/exportData'
 import { importAllData, parsePlanImport, applyPlanImport } from '../services/importData'
 import { PLAN_LABELS, getCycleIndex } from '../database/seed'
-import { initDatabase, run, todayStr } from '../database'
+import { initDatabase, run, query, todayStr } from '../database'
 import AppIcon from '../components/AppIcon.vue'
 import ExercisePickerSheet from '../components/ExercisePickerSheet.vue'
 import CycleEditorSheet from '../components/CycleEditorSheet.vue'
+import PlanImportSheet from '../components/PlanImportSheet.vue'
 import OnboardingWizard from '../components/OnboardingWizard.vue'
 import BackLayer from '../components/BackLayer.vue'
 import { APP_VERSION } from '../version'
@@ -388,6 +394,10 @@ const exportResult = ref('')
 const importing = ref(false)
 const fileInput = ref(null)
 const planFileInput = ref(null) // 计划导入专用（与全量导入分开：两种文件语义不同，别共用 input）
+// 生效日期面板（文件带周期时替代原生 confirm）：parsed 待确认、lastRec = 最后训练日
+const planImportOpen = ref(false)
+const planImportParsed = ref(null)
+const planImportLastRec = ref(null)
 const savingProfile = ref(false)
 const profileSaved = ref('')
 
@@ -439,7 +449,7 @@ const profileSub = computed(() => {
   return '身高 / 年龄 / 目标'
 })
 
-const DAY_ORDER = ['push', 'pull', 'legs']
+const DAY_ORDER = ['push', 'pull', 'legs', 'shoulder']
 
 // 计划展示：由 workout_day_exercises 表（planByDay）驱动
 const planDays = computed(() =>
@@ -451,7 +461,7 @@ const planDays = computed(() =>
 )
 
 // 训练周期展示（v1.3.0 可配置）：分组副标题 + 周期条 + 今日槽位高亮
-const CYCLE_SHORT_LABELS = { push: 'Push', pull: 'Pull', legs: 'Legs', rest: 'Rest' }
+const CYCLE_SHORT_LABELS = { push: 'Push', pull: 'Pull', legs: 'Legs', shoulder: 'Shoulder', rest: 'Rest' }
 const cycleSummary = computed(() => {
   const c = training.scheduleCycle
   const train = c.filter(t => t !== 'rest').length
@@ -648,7 +658,7 @@ async function createNewSession() {
 }
 
 const todayLabel = computed(() => {
-  const map = { push: 'Push 推日', pull: 'Pull 拉日', legs: 'Legs 腿核日', rest: '休息日(有氧)' }
+  const map = { push: 'Push 推日', pull: 'Pull 拉日', legs: 'Legs 腿核日', shoulder: 'Shoulder 肩日', rest: '休息日(有氧)' }
   return map[training.todayDayType]
 })
 
@@ -735,6 +745,26 @@ function triggerPlanImport() {
   planFileInput.value?.click()
 }
 
+/** 计划导入落地 + 页面刷新 + 成功提示（带/不带生效日期两条路径共用） */
+async function finishPlanImport(parsed, effectiveDate) {
+  const counts = await applyPlanImport(parsed, effectiveDate)
+  // 刷新顺序与全量导入一致：loadScheduleOffset 最先（同时重载周期/顺延/排期纪元，refreshToday 依赖它），
+  // 再 loadPlan（按 allExercises join，本次没动动作表故无需 loadCustomExercises）
+  await training.loadScheduleOffset()
+  await training.loadPlan()
+  await training.refreshToday()
+  // 重置计划编辑/默认值缓存，重新同步到新计划
+  Object.keys(edits).forEach(k => delete edits[k])
+  Object.keys(defaults).forEach(k => delete defaults[k])
+  syncEdits()
+  syncDefaults()
+  const parts = [`计划 ${counts.plan} 个动作`]
+  if (counts.skipped) parts.push(`跳过 ${counts.skipped} 个`)
+  if (counts.cycleChanged) parts.push('训练周期已更新（顺延已重置）')
+  if (effectiveDate) parts.push(`${effectiveDate} 起生效`)
+  alert('✅ 计划导入成功：' + parts.join('、'))
+}
+
 async function onPlanFileChosen(event) {
   const file = event.target.files && event.target.files[0]
   event.target.value = '' // 允许重复选择同一文件
@@ -742,38 +772,38 @@ async function onPlanFileChosen(event) {
   importing.value = true
   try {
     const text = await readFileAsText(file)
-    // 先解析不写库：确认框要拿真实槽数/周期变化/今日预览，parse 与 apply 共用同一份判定
+    // 先解析不写库：面板/确认框要拿真实槽数与周期判定，parse 与 apply 共用同一份结果
     const parsed = await parsePlanImport(text)
-    let msg = `将导入 ${parsed.slots.length} 个计划动作（跳过 ${parsed.skipped} 个本机没有的动作），替换当前训练计划。`
-    if (parsed.cycleChanged) {
-      // 周期变了必须重置顺延——文案必须把后果讲清楚（与周期编辑器同一约定）
-      const preview = training.previewTodayDayType(parsed.fileCycle)
-      msg += '\n\n文件的训练周期与本机不同，将重置顺延时间线与撤销记录'
-      msg += preview ? `，保存后今天将变为「${{ push: 'Push 推日', pull: 'Pull 拉日', legs: 'Legs 腿核日', rest: '休息日' }[preview] || preview}」` : ''
-      msg += '。'
+    if (parsed.fileCycle) {
+      // 文件带周期 → 生效日期面板（冻结过去/间隔置休/新周期三段语义都在面板里讲清）
+      const r = await query('SELECT MAX(date) AS d FROM training_logs WHERE done = 1', [])
+      planImportLastRec.value = r[0]?.d || null
+      planImportParsed.value = parsed
+      planImportOpen.value = true
+      return // 面板确认后走 onPlanImportConfirm；finally 把 importing 复位
     }
-    msg += '\n确定继续吗？'
-    if (!confirm(msg)) return
-    const counts = await applyPlanImport(parsed)
-    // 刷新顺序与全量导入一致：loadScheduleOffset 最先（同时重载周期与顺延，refreshToday 依赖它），
-    // 再 loadPlan（按 allExercises join，本次没动动作表故无需 loadCustomExercises）
-    await training.loadScheduleOffset()
-    await training.loadPlan()
-    await training.refreshToday()
-    // 重置计划编辑/默认值缓存，重新同步到新计划
-    Object.keys(edits).forEach(k => delete edits[k])
-    Object.keys(defaults).forEach(k => delete defaults[k])
-    syncEdits()
-    syncDefaults()
-    const parts = [`计划 ${counts.plan} 个动作`]
-    if (counts.skipped) parts.push(`跳过 ${counts.skipped} 个`)
-    if (counts.cycleChanged) parts.push('训练周期已更新（顺延已重置）')
-    alert('✅ 计划导入成功：' + parts.join('、'))
+    // 文件不带周期 → 维持旧流程（只换计划槽位，不碰排期）
+    if (!confirm(`将导入 ${parsed.slots.length} 个计划动作（跳过 ${parsed.skipped} 个本机没有的动作），替换当前训练计划。\n\n确定继续吗？`)) return
+    await finishPlanImport(parsed, null)
   } catch (e) {
     console.error(e)
     alert('计划导入失败：' + (e?.message || e))
   } finally {
     importing.value = false
+  }
+}
+
+async function onPlanImportConfirm(effectiveDate) {
+  planImportOpen.value = false
+  importing.value = true
+  try {
+    await finishPlanImport(planImportParsed.value, effectiveDate)
+  } catch (e) {
+    console.error(e)
+    alert('计划导入失败：' + (e?.message || e))
+  } finally {
+    importing.value = false
+    planImportParsed.value = null
   }
 }
 

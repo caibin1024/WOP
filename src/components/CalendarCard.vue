@@ -70,6 +70,8 @@
           原有训练日型从次日起依次后移 1 天，之前的日期保持不变。
         </p>
         <p class="sheet-sub-note">已完成的训练记录不受影响。</p>
+        <!-- 排期纪元守卫：生效日前的日期属于冻结/间隔段，写 change point 会污染旧纪元解析基准 -->
+        <p v-if="postponeBlocked" class="sheet-block-note">{{ postponeBlocked }}</p>
       </div>
 
       <div class="sheet-actions">
@@ -77,7 +79,7 @@
           {{ undoing ? '撤销中…' : '撤销上次顺延' }}
         </button>
         <button class="btn sheet-cancel" :disabled="postponeBusy" @click="closePostpone">取消</button>
-        <button class="btn btn-primary" :disabled="postponeBusy" @click="confirmPostpone">
+        <button class="btn btn-primary" :disabled="postponeBusy || !!postponeBlocked" @click="confirmPostpone">
           {{ postponing ? '顺延中…' : '确认顺延' }}
         </button>
       </div>
@@ -137,7 +139,7 @@ const props = defineProps({
 const training = useTrainingStore()
 
 const WEEK_LABELS = ['一', '二', '三', '四', '五', '六', '日']
-const TYPE_SHORT = { push: '推', pull: '拉', legs: '腿', rest: '休' }
+const TYPE_SHORT = { push: '推', pull: '拉', legs: '腿', shoulder: '肩', rest: '休' }
 
 const historyByDate = computed(() => training.historyByDate)
 
@@ -270,11 +272,21 @@ function closePostpone() {
   if (postponeBusy.value) return
   postponeOpen.value = false
 }
+// 排期纪元：插入日还没到新计划生效日 → 禁用确认并给原因（postponeSchedule 里同款守卫是兜底）
+const postponeBlocked = computed(() => {
+  const era = training.scheduleEra
+  return era && training.postponeInsertDate < era.effectiveFrom
+    ? `新计划 ${era.effectiveFrom} 才生效，生效前不能顺延`
+    : ''
+})
 async function confirmPostpone() {
   postponing.value = true
   try {
     await training.postponeSchedule()
     postponeOpen.value = false
+  } catch (e) {
+    // store 守卫 throw 必须有出口，否则面板卡住、错误只进 console
+    alert('顺延失败：' + (e?.message || e))
   } finally {
     postponing.value = false
   }
@@ -408,7 +420,7 @@ onBeforeUnmount(clearPress)
 }
 /* 类型底色填充：低透明度同色系，深色下保持对比度。
    注意避开语义标记色：橙(漏练)/绿(已完成)，否则状态点会被底色吃掉。
-   因此 推=红 拉=蓝 腿=紫 休=灰 */
+   因此 推=红 拉=蓝 腿=紫 肩=粉 休=灰 */
 .cal-cell.type-push {
   background: rgba(248, 113, 113, 0.14);
 }
@@ -418,12 +430,16 @@ onBeforeUnmount(clearPress)
 .cal-cell.type-legs {
   background: rgba(167, 139, 250, 0.14);
 }
+.cal-cell.type-shoulder {
+  background: rgba(244, 114, 182, 0.14);
+}
 .cal-cell.type-rest {
   background: rgba(148, 163, 184, 0.1);
 }
 .cal-cell.today.type-push,
 .cal-cell.today.type-pull,
 .cal-cell.today.type-legs,
+.cal-cell.today.type-shoulder,
 .cal-cell.today.type-rest {
   box-shadow: inset 0 0 0 1.5px var(--accent), inset 0 0 12px rgba(249, 115, 22, 0.25);
 }
@@ -469,6 +485,9 @@ onBeforeUnmount(clearPress)
 }
 .cal-type.legs {
   color: var(--type-legs);
+}
+.cal-type.shoulder {
+  color: var(--type-shoulder);
 }
 .cal-type.rest {
   color: var(--text-tertiary);
@@ -559,6 +578,13 @@ onBeforeUnmount(clearPress)
   margin-top: 8px;
   font-size: 13px;
   color: var(--text-secondary);
+}
+/* 纪元守卫提示（生效前不可顺延） */
+.sheet-block-note {
+  margin-top: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--danger, #ef4444);
 }
 .sheet-actions {
   display: flex;

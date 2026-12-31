@@ -40,7 +40,7 @@ const isNative = Capacitor.isNativePlatform()
 
 // 日型 → 提示词标签（SYSTEM_PROMPT 是模块级静态常量不能带动态周期，
 // 真实周期序列由 buildInitialContext / buildDataOverview 每次现算注入）
-const CYCLE_TYPE_LABELS = { push: 'Push 推日', pull: 'Pull 拉日', legs: 'Legs 腿核日', rest: '休息日' }
+const CYCLE_TYPE_LABELS = { push: 'Push 推日', pull: 'Pull 拉日', legs: 'Legs 腿核日', shoulder: 'Shoulder 肩日', rest: '休息日' }
 
 // 滚动对话窗口：只保留最近 N 条真实对话消息（data/ask/preset/reply），更早的折叠进长期记忆
 export const MEMORY_WINDOW_SIZE = 30
@@ -54,7 +54,7 @@ export const MEMORY_FOLD_THRESHOLD = 6
 export const MEMORY_MAX_CHARS = 2000
 
 export const SYSTEM_PROMPT = `你是一位专业、细致的私人健身教练，正在与用户进行持续对话。
-用户采用自定义的训练周期循环（日型为 Push 推日 / Pull 拉日 / Legs 腿核日 / 休息日的重复序列，
+用户采用自定义的训练周期循环（日型为 Push 推日 / Pull 拉日 / Legs 腿核日 / Shoulder 肩日 / 休息日的重复序列，
 可能与默认"练三休一"不同），具体序列以每次问答注入的【训练周期】为准，休息日可能做有氧。
 训练偶尔会延期或顺延，具体哪天练了哪部分，一律以用户陆续同步给你的训练日志日期为准。
 请严格遵循：
@@ -215,7 +215,7 @@ export async function buildDataOverview() {
 
   // 今日计划：动态注入，AI 在任意对话里都知道今天该练什么（休息日同样说明）
   const dt = training.todayDayType
-  const DAY_NAMES = { push: 'Push 推日', pull: 'Pull 拉日', legs: 'Legs 腿核日', rest: '休息日' }
+  const DAY_NAMES = { push: 'Push 推日', pull: 'Pull 拉日', legs: 'Legs 腿核日', shoulder: 'Shoulder 肩日', rest: '休息日' }
   const todayItems = formatTodayPlanItems(training)
   if (dt === 'rest') {
     parts.push('【今日计划】今天是休息日（不做力量训练，可做有氧放松）')
@@ -302,7 +302,7 @@ export async function buildTodayAdvicePrompt() {
   const training = useTrainingStore()
   try { await training.init() } catch (e) { /* 训练初始化失败不阻断提示词（用当前缓存） */ }
   const date = todayStr()
-  const DAY_NAMES = { push: 'Push 推日', pull: 'Pull 拉日', legs: 'Legs 腿核日', rest: '休息日' }
+  const DAY_NAMES = { push: 'Push 推日', pull: 'Pull 拉日', legs: 'Legs 腿核日', shoulder: 'Shoulder 肩日', rest: '休息日' }
   const dt = training.todayDayType || 'rest'
 
   if (dt === 'rest') {

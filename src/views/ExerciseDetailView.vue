@@ -129,7 +129,7 @@ onMounted(async () => {
     await training.init()
     const exId = exercise.value?.id
     if (exId) {
-      inPlan.value = ['push', 'pull', 'legs'].some(dt =>
+      inPlan.value = ['push', 'pull', 'legs', 'shoulder'].some(dt =>
         (training.planByDay[dt] || []).some(s => s.exerciseId === exId)
       )
     }

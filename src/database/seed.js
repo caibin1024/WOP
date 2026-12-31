@@ -1064,6 +1064,19 @@ export const SEED_WORKOUT_PLAN = [
       { exerciseId: 'cable-crunch', targetSets: 4, targetRepsMin: 15, targetRepsMax: 15, restSeconds: 45, sortOrder: 9 },
       { exerciseId: 'machine-crunch-lower', targetSets: 4, targetRepsMin: 12, targetRepsMax: 15, restSeconds: 45, sortOrder: 10 }
     ]
+  },
+  {
+    dayType: 'shoulder',
+    label: 'Shoulder · 肩日',
+    description: '肩中束 + 肩后束 + 体态',
+    exercises: [
+      { exerciseId: 'stick-shoulder-pass', targetSets: 2, targetRepsMin: 8, targetRepsMax: 12, restSeconds: 30, sortOrder: 0 },
+      { exerciseId: 'machine-lateral-raise', targetSets: 4, targetRepsMin: 12, targetRepsMax: 15, restSeconds: 60, sortOrder: 1 },
+      { exerciseId: 'cable-lateral-raise', targetSets: 4, targetRepsMin: 12, targetRepsMax: 15, restSeconds: 60, sortOrder: 2 },
+      { exerciseId: 'machine-rear-delt-fly', targetSets: 4, targetRepsMin: 12, targetRepsMax: 15, restSeconds: 60, sortOrder: 3 },
+      { exerciseId: 'face-pull', targetSets: 4, targetRepsMin: 12, targetRepsMax: 15, restSeconds: 60, sortOrder: 4 },
+      { exerciseId: 'wall-angel', targetSets: 2, targetRepsMin: 10, targetRepsMax: 12, restSeconds: 45, sortOrder: 5 }
+    ]
   }
 ]
 
@@ -1079,8 +1092,9 @@ const SCHEDULE_ANCHOR = new Date(2026, 7, 11)
 // 读不到就用这份默认——顺序即语义，导出给 stores/training.js 换算"插入休息日"所需偏移，别单独再抄一份
 export const SCHEDULE_CYCLE = ['push', 'pull', 'legs', 'rest']
 
-// 日型值域：周期槽位只能取这四种（拍板：不开放自定义日型名称/内容）
-export const CYCLE_DAY_TYPES = ['push', 'pull', 'legs', 'rest']
+// 日型值域：周期槽位只能取这五种（拍板：不开放自定义日型名称/内容）
+// v2.0.0 加肩日——新增日型的完整改动清单见 CLAUDE.md「日型约定」
+export const CYCLE_DAY_TYPES = ['push', 'pull', 'legs', 'shoulder', 'rest']
 
 /**
  * 校验周期配置——store 读取、设置页保存、导入文件三处共用同一判定，别各写一份。

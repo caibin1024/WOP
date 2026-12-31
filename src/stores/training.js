@@ -26,12 +26,16 @@ export const useTrainingStore = defineStore('training', () => {
   const scheduleChanges = ref([])                  // 顺延时间线：[{ date, offset }]，从 date 起有效偏移变为 offset
   const undoStack = ref([])                        // 顺延前的排期快照栈（撤销用：每次顺延压一版，撤销弹一版）
   const scheduleCycle = ref([...SCHEDULE_CYCLE])   // 训练周期（v1.3.0 可配置），读不到 app_meta 时默认 4 槽
+  // 排期纪元（v2.0.0 计划导入生效日期）：自包含快照 {prevCycle, prevOffset, prevChanges, frozenUntil, effectiveFrom}。
+  // date ≤ frozenUntil 按 prev* 解析（逐日复现导入前）、(frozenUntil, effectiveFrom) 强制休、
+  // ≥ effectiveFrom 走当前周期+新基线。null = 无纪元（老库/未用过生效日期导入）→ 行为与旧版完全一致
+  const scheduleEra = ref(null)
   const scheduleLoaded = ref(false)                // 是否已从 DB 读取偏移
   const missStartDate = ref(todayStr())             // 漏练判断起始日（安装后开始，可调整）
   const todayExercises = ref([])        // 今日动作列表（含目标组数）
   const todayLogs = ref([])             // 今日训练记录
   const historyByDate = ref({})         // 历史记录 { date: [logs] }
-  const planByDay = ref({ push: [], pull: [], legs: [] }) // 计划动作配置（workout_day_exercises 表，可自定义）
+  const planByDay = ref({ push: [], pull: [], legs: [], shoulder: [] }) // 计划动作配置（workout_day_exercises 表，可自定义）
   const isLoading = ref(false)
   const isSeeded = ref(false)
   // 上次刷新今日状态的日期（前台恢复/跨天轮换用；refreshToday 每次写入今天）
@@ -124,6 +128,27 @@ export const useTrainingStore = defineStore('training', () => {
     } catch (e) {
       // 解析失败保持默认周期
     }
+    // 排期纪元：字段不合法一律当无纪元（宁可回到旧版全局解释，不带着半截快照解析出错乱日型）
+    try {
+      const rows = await query("SELECT value FROM app_meta WHERE key = 'schedule_era'", [])
+      scheduleEra.value = null
+      if (rows.length) {
+        const e = JSON.parse(rows[0].value)
+        if (e && isValidScheduleCycle(e.prevCycle) &&
+            typeof e.frozenUntil === 'string' && typeof e.effectiveFrom === 'string' &&
+            Number.isFinite(Number(e.prevOffset))) {
+          scheduleEra.value = {
+            prevCycle: [...e.prevCycle],
+            prevOffset: Number(e.prevOffset),
+            prevChanges: parseChanges(JSON.stringify(e.prevChanges || [])),
+            frozenUntil: e.frozenUntil,
+            effectiveFrom: e.effectiveFrom
+          }
+        }
+      }
+    } catch (e) {
+      scheduleEra.value = null
+    }
     scheduleLoaded.value = true
   }
 
@@ -203,31 +228,56 @@ export const useTrainingStore = defineStore('training', () => {
   }
 
   /**
-   * 计算某日期的计划类型：
-   * - 已执行日（historyByDate 有记录）优先返回实际执行的 day_type，保证计划与执行一致；
-   * - 否则按顺延时间线取该日期当时的有效偏移计算；
-   * - offsetOverride 传值时强制用该偏移（用于预览顺延后效果，绕过已执行日覆盖）。
+   * 日型解析单一入口（v2.0.0 收口——原 getDayTypeForDate / refreshToday 两处分叉合一）：
+   * 1. useLogs 且该日有已执行日志 → 日志 day_type 快照（计划与执行一致，era 也改不了已执行日）
+   * 2. 有排期纪元且 date < effectiveFrom：
+   *    - date > frozenUntil（最后训练日之后、生效日之前）→ 'rest'（导入计划的间隔置休）
+   *    - 否则按纪元自带的旧周期+旧偏移时间线解析（逐日复现导入前的排期）
+   * 3. 其余（≥ 生效日 / 无纪元）→ 当前周期 + 顺延时间线
+   * offsetOverride 传值时跳过 1/2（预览顺延效果用，目标日期必在新纪元内）。
    * @param {string} dateStr 本地 YYYY-MM-DD
    */
-  function getDayTypeForDate(dateStr, offsetOverride = null) {
+  function resolveDayType(dateStr, { useLogs = true, offsetOverride = null } = {}) {
     if (offsetOverride == null) {
-      const logs = historyByDate.value[dateStr]
-      if (logs?.length) return logs[0].dayType
+      if (useLogs) {
+        const logs = historyByDate.value[dateStr]
+        if (logs?.length) return logs[0].dayType
+      }
+      const era = scheduleEra.value
+      if (era && dateStr < era.effectiveFrom) {
+        if (dateStr > era.frozenUntil) return 'rest'
+        let off = era.prevOffset
+        for (const c of era.prevChanges) {
+          if (c.date <= dateStr) off = c.offset
+          else break
+        }
+        const [y, m, d] = dateStr.split('-').map(Number)
+        return seedGetDayTypeForDate(new Date(y, m - 1, d), off, era.prevCycle)
+      }
     }
     const offset = offsetOverride != null ? offsetOverride : effectiveOffsetFor(dateStr)
     const [y, m, d] = dateStr.split('-').map(Number)
-    // 必须带当前周期：漏传会让日历走新周期、今日页走旧周期（两处分叉点之一，另一处是 refreshToday）
+    // 必须带当前周期：漏传会让日历走新周期、今日页走旧周期
     return seedGetDayTypeForDate(new Date(y, m - 1, d), offset, scheduleCycle.value)
+  }
+
+  /** 计算某日期的计划类型（对外统一走 resolveDayType，见其注释） */
+  function getDayTypeForDate(dateStr, offsetOverride = null) {
+    return resolveDayType(dateStr, { useLogs: true, offsetOverride })
   }
 
   /**
    * 预览：改周期并重置顺延后"今天"会变成什么日型（只算不写，供设置页确认框展示）。
    * 今天已练则日志优先、日型不变——与 getDayTypeForDate 的覆盖语义一致。
+   * 有排期纪元且今天还没到生效日：改周期动不了今天的日型（冻结/间隔段），返回实际当前值，
+   * 否则确认框会拿「新周期+旧基线」算出一个根本不会发生的今天。
    */
   function previewTodayDayType(cycle) {
     if (!isValidScheduleCycle(cycle)) return null
     const logs = historyByDate.value[todayStr()]
     if (logs?.length) return logs[0].dayType
+    const era = scheduleEra.value
+    if (era && todayStr() < era.effectiveFrom) return resolveDayType(todayStr(), { useLogs: false })
     return seedGetTodayDayType(baselineOffset.value, cycle)
   }
 
@@ -336,9 +386,9 @@ export const useTrainingStore = defineStore('training', () => {
       'SELECT * FROM workout_day_exercises ORDER BY day_type, sort_order',
       []
     )
-    const byDay = { push: [], pull: [], legs: [] }
+    const byDay = { push: [], pull: [], legs: [], shoulder: [] }
     for (const r of rows) {
-      if (!byDay[r.day_type]) continue
+      if (!byDay[r.day_type]) continue // 不在初值里的日型会被静默丢弃——加日型必须同步这里
       const exercise = allExercises.value.find(e => e.id === r.exercise_id)
       if (!exercise) continue // 动作库中无此动作（理论不会发生），跳过
       byDay[r.day_type].push({
@@ -360,7 +410,8 @@ export const useTrainingStore = defineStore('training', () => {
    * 计划以 workout_day_exercises 表为准（设置页可自定义），由 planByDay 供数。
    */
   async function refreshToday() {
-    todayDayType.value = seedGetTodayDayType(effectiveOffsetFor(todayStr()), scheduleCycle.value)
+    // 走统一解析（含 era 分界）；不用 logs 覆盖维持旧语义——今日页日型看排期，已完成态另由 hasTodayLog 判
+    todayDayType.value = resolveDayType(todayStr(), { useLogs: false })
     const dayPlan = planByDay.value[todayDayType.value] || []
     todayExercises.value = dayPlan.map((w, i) => ({ ...w, sortOrder: i }))
     await loadTodayLogs()
@@ -516,7 +567,7 @@ export const useTrainingStore = defineStore('training', () => {
       targetSets: targetSets ?? existing?.targetSets ?? null
     })
     if (targetSets != null) {
-      for (const dt of ['push', 'pull', 'legs']) {
+      for (const dt of ['push', 'pull', 'legs', 'shoulder']) {
         for (const slot of planByDay.value[dt] || []) {
           if (slot.exerciseId === exerciseId && slot.targetSets !== targetSets) {
             await run('UPDATE workout_day_exercises SET target_sets = ? WHERE id = ?', [targetSets, slot.id])
@@ -587,6 +638,12 @@ export const useTrainingStore = defineStore('training', () => {
    */
   async function postponeSchedule() {
     const start = postponeInsertDate.value
+    // 排期纪元守卫：生效日之前的日期属于冻结/间隔段，往那里写 change point 会污染旧纪元的解析基准。
+    // 间隔段（全休）走查会把插入日顶到生效日或之后，只有那时才放行——顺延数学在新纪元内天然自洽
+    const era = scheduleEra.value
+    if (era && start < era.effectiveFrom) {
+      throw new Error(`新计划 ${era.effectiveFrom} 才生效，生效前不能顺延`)
+    }
     const next = shiftDate(start, 1)
     const base = effectiveOffsetFor(start)
     const cycle = scheduleCycle.value
@@ -614,7 +671,7 @@ export const useTrainingStore = defineStore('training', () => {
    */
   async function setScheduleCycle(next) {
     if (!isValidScheduleCycle(next)) {
-      throw new Error('周期不合法：长度 2-14 天，只含推/拉/腿/休，且至少 1 个休日与 1 个训练日')
+      throw new Error('周期不合法：长度 2-14 天，只含推/拉/腿/肩/休，且至少 1 个休日与 1 个训练日')
     }
     const value = JSON.stringify([...next])
     await withTransaction(async () => {
@@ -979,6 +1036,7 @@ export const useTrainingStore = defineStore('training', () => {
     scheduleOffset,
     scheduleLoaded,
     scheduleChanges,
+    scheduleEra,
     postponeStartDate,
     postponeInsertDate,
     effectiveOffsetFor,

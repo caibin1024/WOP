@@ -78,6 +78,7 @@
   --type-push: #f87171;                /* 推日类型文字 */
   --type-pull: #38bdf8;                /* 拉日类型文字 */
   --type-legs: #a78bfa;                /* 腿日类型文字 */
+  --type-shoulder: #F472B6;            /* 肩日类型文字（粉，避开日历语义色 橙=漏练/绿=已完成） */
 
   /* 玻璃材质分级（v1.7.0）：blur 只给「背后有内容滚动/叠层」的表面——
      in-flow 卡片背后只有平滑 body 渐变，blur 是 no-op，靠 tint+高光+浮影出玻璃感 */
@@ -413,6 +414,7 @@ html[data-theme="light"] {
   --type-push: #DC2626;
   --type-pull: #0284C7;
   --type-legs: #7C3AED;
+  --type-shoulder: #DB2777;
 
   /* 玻璃材质（浅色覆盖；blur 分级与主题无关，重复定义只为变量作用域完整） */
   --sheet-bg: rgba(255, 255, 255, 0.86);

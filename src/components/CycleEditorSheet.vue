@@ -78,14 +78,15 @@ const emit = defineEmits(['close'])
 
 const training = useTrainingStore()
 
-const SHORT_LABELS = { push: 'Push', pull: 'Pull', legs: 'Legs', rest: 'Rest' }
+const SHORT_LABELS = { push: 'Push', pull: 'Pull', legs: 'Legs', shoulder: 'Shoulder', rest: 'Rest' }
 const TYPE_OPTIONS = [
   { value: 'push', label: 'Push 推日' },
   { value: 'pull', label: 'Pull 拉日' },
   { value: 'legs', label: 'Legs 腿核日' },
+  { value: 'shoulder', label: 'Shoulder 肩日' },
   { value: 'rest', label: 'Rest 休息日' }
 ]
-const TODAY_LABELS = { push: 'Push 推日', pull: 'Pull 拉日', legs: 'Legs 腿核日', rest: '休息日(有氧)' }
+const TODAY_LABELS = { push: 'Push 推日', pull: 'Pull 拉日', legs: 'Legs 腿核日', shoulder: 'Shoulder 肩日', rest: '休息日(有氧)' }
 
 const slots = ref([...training.scheduleCycle])
 const saving = ref(false)
